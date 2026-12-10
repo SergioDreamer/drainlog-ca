@@ -1,0 +1,19 @@
+# Raw/derived data never lives in this repo (licence not yet verified at G1; size)
+data/
+*.csv
+
+# Python / tooling
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+.DS_Store
