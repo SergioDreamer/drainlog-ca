@@ -50,7 +50,7 @@ G1 must verify no dataset-specific licence overrides this. **No raw data or deri
 - Scheduled workflows: run at an odd minute and add a heartbeat (a small regular sign of life, such as a metadata commit, so we notice if the schedule stops). GitHub reportedly disables schedules after 60 days of repo inactivity and has a 5-minute minimum interval; both UNVERIFIED, to be sourced in Design. GHCR is "currently free", not guaranteed (see the cost notes in claims.md).
 
 ## 8. Cost (hard)
-Local k3s/kind default. AWS/EKS only for 1-2 day runs. Dev/test cap CA$30/month; post-development CA$10/month. One-command up/down, owner+expiry tags, AWS Budgets alert, auto-destroy, post-destroy leftover check, no NAT gateway without approved cost. `terraform plan` shows estimated cost before G4. EKS price ($0.10/h) and USD/CAD rate UNVERIFIED.
+Local k3s/kind default. AWS/EKS only for 1-2 day runs. Dev/test cap US$21/month; after development US$7/month (set by the owner, 2026-12-10; replaces the earlier CA$30/CA$10). Exceeding a cap needs a written justification and my approval. One-command up/down, owner+expiry tags, AWS Budgets alert, auto-destroy, post-destroy leftover check, no NAT gateway without approved cost. `terraform plan` shows estimated cost before G4. EKS price ($0.10/h) UNVERIFIED.
 
 ## 9. Success metrics (by end of V2)
 | Goal | Metric | Threshold | Evidence |
@@ -68,15 +68,16 @@ Failure signals: G1 finds no usable data or a licence blocker (stop or switch so
 - ~10 h/week; weeks are calendar estimates; >~10 h overrun per deliverable triggers a cut proposal.
 - R1 The licence may be specific to this dataset. R2 PHAC's "last updated" dates are inconsistent, so we need our own definition of how old the data is. R3 GitHub may switch off our schedule after inactivity; whether commits made by a workflow count as activity is UNVERIFIED. R4 Whether retired sites stay in the files, the earliest week and the exact columns are UNVERIFIED (resolved in V0). R5 The stack is heavy for this little data and time; we may need to cut parts. R6 My local sample files come from one download, so they contain no earlier versions to compare.
 
+## 11. G0 decisions (owner, 2026-12-10)
+1. Polling model (section 4) and hybrid runtime: confirmed.
+2. Storage choice (section 6): confirmed.
+3. G1 prospect search: not done, and not needed for G0. It must be done before any data or report is published. Once there is something to show, the owner will ask for a Perplexity search query to find prospects.
+4. Name `drainlog-ca`: confirmed. Renaming the local folder is deferred until after this chat's work is finished.
+5. Budget caps are in USD (AWS bills in USD), so no exchange rate is needed.
+
 ## 12. Glossary
 - **Revision**: PHAC changes a value it already published. **Gap**: a week/site/virus that should exist but doesn't.
 - **Snapshot**: a saved copy of a downloaded file at one point in time. **Hash (SHA-256)**: a fingerprint of the file's content; same content, same hash.
 - **Idempotent**: running it twice gives the same result as running it once.
 - **Private companion repo**: a second, private GitHub repo that stores the raw snapshots.
 - **MinIO / S3**: file storage services (MinIO runs locally, S3 is on AWS).
-
-## 11. Open items for G0
-1. Confirm polling model (section 4) and hybrid runtime.
-2. Confirm storage choice (section 6).
-3. G1 prospect search (pending, needs attention, none contacted yet).
-4. Confirm name `drainlog-ca`.
