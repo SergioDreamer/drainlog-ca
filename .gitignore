@@ -1,4 +1,5 @@
 # Raw/derived data never lives in this repo (licence not yet verified at G1; size)
+_local/
 data/
 *.csv
 

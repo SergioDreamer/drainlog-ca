@@ -56,3 +56,11 @@ G0 requirements; G1 data terms/source check + >=1 prospective user contacted (be
 
 ## 9. FIRST ACTION
 Write no code. Create nothing yet. Read this file, list your assumptions, open questions and risks (including anything ambiguous), and wait for my answers.
+
+## 10. Stopgap collector (owner exception, 2026-12-10)
+A throwaway collector lives in a separate private repo (`drainlog-ca-raw`), built from [docs/stopgap-collector-brief.md](../docs/stopgap-collector-brief.md). Its only job is to save raw PHAC snapshots early. It is NOT the design: do not use it as a base or requirement for any doc or code here, and do not reference it as an existing component in design/plan docs. Its saved data may be used as input.
+
+## 11. Working conventions (owner decision, 2026-12-10)
+- The owner makes all commits and pushes. Never run `git commit`, `git push` or rewrite history. At the end of a task, suggest a one-line conventional message and list the changed files. No Co-authored-by trailer.
+- Docs, commit messages and code comments describe the project, not how it was produced. Do not mention AI, agents, assistants or chats in them. The only AI note is one sentence in the README, which the owner will add. The stopgap and hypothesis briefs are in `docs/`; other working prompts (e.g. the prospect search) live in `_local/` (gitignored); keep them there.
+- Docs are written for the owner and future readers in plain language (see the glossary in docs/00-requirements.md).
