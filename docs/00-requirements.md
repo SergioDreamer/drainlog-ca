@@ -1,6 +1,6 @@
-# 00 Requirements — drainlog-ca (DRAFT, awaiting G0)
+# 00 Requirements — drainlog-ca (approved at G0, 2026-12-10)
 
-Plan B name if beneficiaries dislike it: `wastewater-watchdog-ca`. Nothing here is approved until "APPROVED: G0".
+Plan B name if beneficiaries dislike it: `wastewater-watchdog-ca`.
 
 ## 1. Purpose
 Public, reproducible service that snapshots the PHAC National Wastewater Monitoring of Pathogens downloads, detects revisions to previously published records and stale or missing data, and publishes a dated data-quality report.
@@ -57,7 +57,7 @@ Local k3s/kind default. AWS/EKS only for 1-2 day runs. Dev/test cap US$21/month;
 |---|---|---|---|
 | Impact | Named outside person says the report helps a specific task | >=1, or "no validated user" recorded | feedback in claims.md |
 | Impact | Output accuracy | >=1 real PHAC revision or gap detected and manually confirmed vs source. If PHAC revises nothing in the window, an injected revision proves the pipeline but is **not** an impact claim | before/after snapshots |
-| Skills | Operate without the agent | rebuild from repo, diagnose an injected failure, recover (LLM-assisted build is fine; operation is the test) | timed self-test log |
+| Skills | Operate it on my own | rebuild from the repo, diagnose an injected failure and recover, without outside help (assisted building is fine; operating it is the test) | timed self-test log |
 | Skills | Gaps closed | K8s, Terraform, CI/CD each one working, tested, explainable artifact | repo checklist |
 | Career | Portfolio package | public repo, diagram, runbook, demo, honest write-up | exists, links work |
 
@@ -72,7 +72,7 @@ Failure signals: G1 finds no usable data or a licence blocker (stop or switch so
 1. Polling model (section 4) and hybrid runtime: confirmed.
 2. Storage choice (section 6): confirmed.
 3. G1 prospect search: not done, and not needed for G0. It must be done before any data or report is published. Once there is something to show, the owner will ask for a Perplexity search query to find prospects.
-4. Name `drainlog-ca`: confirmed. Renaming the local folder is deferred until after this chat's work is finished.
+4. Name `drainlog-ca`: confirmed. Renaming the local folder is deferred until the owner decides.
 5. Budget caps are in USD (AWS bills in USD), so no exchange rate is needed.
 
 ## 12. Glossary
