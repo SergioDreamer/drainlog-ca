@@ -13,7 +13,7 @@ Owner: SergioDreamer (public GitHub repo from day one).
 
 ## 1. Purpose
 Purpose: a public, reproducible service that snapshots PHAC National Wastewater Monitoring of Pathogens downloads, detects observed changes to previously published records and stale or missing data, and publishes a dated data-quality report.
-Primary owner goal: hands-on practice that closes specific engineering knowledge and skill gaps and produces verifiable portfolio deliverables for Kubernetes, Terraform on AWS, Docker/CI-CD, Dagster, dbt Core, and Prometheus/Grafana.
+Primary owner goal: hands-on practice that closes specific engineering knowledge and skill gaps and produces verifiable portfolio deliverables for Kubernetes, Terraform on AWS, Docker/CI-CD, Airflow, dbt Core, and Prometheus/Grafana.
 Secondary goal: make the service a useful, non-commercial public archive and data-quality monitor. Potential beneficiaries are public-health analysts, researchers, journalists and community groups; demand is UNVERIFIED.
 Non-goals: forecasting, health advice, a virus-level dashboard, ML, hosting arbitrary user input, commercial use.
 This is not a big-data or scale demonstration. It is a real-world data-correctness problem used deliberately as a platform lab. The design must document a lean production alternative such as cron + S3 + DuckDB alongside the chosen stack and explain why the extra components are intentional.
@@ -29,7 +29,7 @@ Keep raw PHAC data and snapshots outside the public code licence. Before publica
 UNVERIFIED (resolve in V0 or G1): earliest weekstart, current columns, live freshness, retired-site persistence, exact OGL coverage and third-party rights.
 
 ## 3. Stack (change only via a gate)
-Python, Dagster OSS, dbt Core, PostgreSQL (in-cluster on K8s), S3/MinIO for raw snapshots, Docker, GitHub Actions + GHCR, kind/k3s locally, Terraform on AWS, Prometheus + Grafana. Optional V3: Go freshness exporter (learning goal, not performance). TypeScript: out of scope.
+Python, Airflow OSS, dbt Core, PostgreSQL (in-cluster on K8s), raw snapshots via one S3-style layer (local directory, SeaweedFS on local K8s, S3 on AWS), Docker, GitHub Actions + GHCR, kind/k3s locally, Terraform on AWS, Prometheus + Grafana. Optional V3: Go freshness exporter (learning goal, not performance). TypeScript: out of scope.
 Design package must check 8-10 current postings from small/medium non-bank/insurer tech companies in Canada to confirm the stack is relevant; report conflicts, don't silently change.
 
 ## 4. Cost rules (hard requirements)
@@ -40,11 +40,11 @@ Design package must check 8-10 current postings from small/medium non-bank/insur
 - Always show estimated cost with `terraform plan` before G4 approval.
 
 ## 5. Deliverables
-Modified-C execution order: Python -> Postgres -> dbt -> Dagster -> Docker/CI -> local K8s -> short AWS/Terraform run. Use the 13 aggregate and 18 trend historical captures immediately for V0/V1 end-to-end tests; do not wait for live changes.
-If setup stalls the vertical slice for more than ~6 hours without end-to-end data flow, defer Grafana, then MinIO, to V2.5 rather than cutting them permanently. Keep local K8s and AWS evidence separate.
+Modified-C execution order: Python -> Postgres -> dbt -> Airflow -> Docker/CI -> local K8s -> short AWS/Terraform run. Use the 13 aggregate and 18 trend historical captures immediately for V0/V1 end-to-end tests; do not wait for live changes.
+If setup stalls the vertical slice for more than ~6 hours without end-to-end data flow, defer Grafana, then SeaweedFS, to V2.5 rather than cutting them permanently. Keep local K8s and AWS evidence separate.
 V0 (wk 1-2): download, hash and profile both files; document findings; containerised ingestion into immutable raw snapshots; end-to-end historical change and schema-drift checks. Exit: idempotent rerun and historical capture pairs processed successfully.
-V1 (wk 3-4): dbt models (current, history, revisions, gaps); Dagster schedule + one backfill; tests for missing/revised/unchanged; static quality report with attribution; CI builds and publishes image.
-V2 (wk 5-6): local K8s deployment (Dagster Helm) with failure-recovery tests; Prometheus metrics (source age, last success, changed historical rows, rejected rows); short AWS/Terraform run then verified destroy; architecture diagram, runbook, demo.
+V1 (wk 3-4): dbt models (current, history, revisions, gaps); Airflow schedule + one backfill; tests for missing/revised/unchanged; static quality report with attribution; CI builds and publishes image.
+V2 (wk 5-6): local K8s deployment (Airflow Helm) with failure-recovery tests; Prometheus metrics (source age, last success, changed historical rows, rejected rows); short AWS/Terraform run then verified destroy; architecture diagram, runbook, demo.
 V3 (stretch, gated): Rt source, Go exporter.
 Time box: if a deliverable exceeds ~10 hours over plan, stop and propose a scope deferral that preserves the end-to-end slice and quality.
 

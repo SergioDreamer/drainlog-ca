@@ -7,4 +7,7 @@
 - Email `nmlwastewater@phac-aspc.gc.ca` to ask whether current `/src/data/wastewater/` CSVs are covered by OGL-Canada v2.0 like the older COVID-19 wastewater files; treat this as non-blocking clarification.
 - Confirm how third-party partner-laboratory rights apply to reuse of PHAC wastewater data.
 - Investigate why GitHub Actions shows no scheduled attempts or runs for the fixed stopgap workflow.
-- V2.5 if setup deferral is triggered: Grafana first, then MinIO; neither component is permanently cut.
+- V1 dbt: refine the `gaps` model beyond single-week interior holes so multi-week missing interior periods are also caught (current design definition in 01-design.md covers only one missing week between two present weeks).
+- dbt OSS 2.x (Rust, Apache 2.0): evaluate after V2 as an alternative to dbt-core 1.12.
+- RustFS: re-evaluate as a SeaweedFS alternative once its S3 conditional-write behaviour is documented officially.
+- V2.5 if setup deferral is triggered: Grafana first, then SeaweedFS; neither component is permanently cut.

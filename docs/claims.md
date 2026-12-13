@@ -15,7 +15,7 @@
 
 ## Stopgap limits
 - The private collector is throwaway and is not a design dependency.
-- The owner reports the cron YAML was fixed, but GitHub Actions has shown no scheduled attempts or runs. Automatic unattended collection is not confirmed.
+- The owner reports the collector later ran unattended and captured a live PHAC update on 2026-12-11 (aggregate +28,676 bytes, trend -666 bytes, new hashes). This is one observation from the owner's logs, not yet recorded in this repo as evidence; do not infer cadence from it.
 - The original Dec 7 seed HTTP status and response headers were not captured and cannot be reconstructed from the CSV bytes alone.
 
 ## Licence register
