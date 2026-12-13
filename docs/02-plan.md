@@ -2,8 +2,8 @@
 
 Scope: V0 only, per [01-design.md](01-design.md). No dbt, Airflow, Kubernetes, Terraform, Prometheus, SeaweedFS, reports or publishing; no cloud resources. Raw data and `*.csv` stay out of git. One task = one session = one PR; the owner commits.
 
-**Inputs.** `data/wayback/{aggregate,trend}/` (13 + 18 captures, some gzip) as `source=wayback`; the 2026-12-07 seed copies from the private stopgap repo (`drainlog-ca-raw/objects/04ec541a…` aggregate, `231a3bc7…` trend; seed time zone unconfirmed) as `source=seed`.
-**Defaults (change at G3).** Python 3.14.11 (fall back to 3.13 only if a wheel fails in `python:3.14.11-slim`; document why); stdlib `argparse`, `csv`, `urllib` (few deps); `psycopg[binary]` 3; `pytest`; `ruff`; `uv` lock file; tests run inside the Docker image (CI parity) with Postgres 18 from compose; actions pinned by version to Node 24-compatible releases (verified in Task 1).
+**Inputs.** `data/wayback/{aggregate,trend}/` (13 + 18 captures, some gzip) as `source=wayback`; the 2026-12-07 seed copies from the private stopgap repo (`drainlog-ca-raw/objects/04ec541a…` aggregate, `231a3bc7…` trend; seed time zone unconfirmed) as `source=seed`, plus the two 2026-12-11 stopgap captures (`0ebcf5c4…`, `6456807…`, times from the stopgap log) as `source=stopgap`.
+**Defaults (change at G3).** Python 3.14.11 (fall back to 3.13 only if a wheel fails in `python:3.14.11-slim`; document why); `httpx` (HTTP) and `typer` (CLI), stdlib `csv`; `psycopg[binary]` 3; `pytest`; `ruff`; `uv` lock file; tests run inside the Docker image (CI parity) with Postgres 18 from compose; actions pinned by version to Node 24-compatible releases (verified in Task 1).
 
 ## Tasks
 
@@ -32,8 +32,10 @@ Scope: V0 only, per [01-design.md](01-design.md). No dbt, Airflow, Kubernetes, T
 - Verify: `make test-integration` (prints both counts); CI run URL; `git grep` secret check.
 - Learn: testing against known real-data answers, separating CI-safe from data-dependent tests.
 
-## Open items for G3 (not assumed)
-1. Seed time zone is unconfirmed; the two Dec 7 files get `captured_at` = NULL with the note kept. Alternative: you supply a zone.
-2. The newer Dec 11 stopgap files (`0ebcf5c4…`, `6456807…`) are not in the specified scope and not in the expected counts; excluded unless you say otherwise.
-3. Stdlib `urllib` vs `httpx`; `argparse` vs `typer` (default: stdlib).
-4. Exact action versions and Postgres 18 patch pinned in Task 1 (unverified until then).
+## Decisions recorded (owner, 2026-12-13)
+1. Seed capture times: 2026-12-07 10:18 / 10:26 owner local time = UTC-5 (EST), stored as 15:18Z / 15:26Z; the original note is kept.
+2. All four stopgap objects are loaded. Counts in (d) are defined on the 13 Wayback captures + the 12-07 seed only; the Dec 11 files are extra history, checked separately.
+3. `httpx` + `typer` chosen over stdlib: common in modern Python teams; cost is two more pinned dependencies (typer pulls in click).
+
+## Unverified until Task 1
+Exact action versions (Node 24-compatible), the Postgres 18 patch, and that all wheels install on 3.14.11-slim.
