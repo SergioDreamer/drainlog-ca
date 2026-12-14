@@ -28,6 +28,29 @@ def version() -> None:
 
 
 @app.command()
+def fetch(
+    store: Annotated[Path, typer.Option(help="Store root directory (created if missing).")],
+) -> None:
+    """Download both PHAC CSVs into the store; exit 1 if any fetch failed or was rejected."""
+    from drainlog.fetch import fetch_all, make_client
+    from drainlog.store import LocalStore
+
+    with make_client() as client:
+        entries = fetch_all(client, LocalStore(store))
+    for entry in entries:
+        typer.echo(
+            json.dumps(
+                {
+                    k: entry[k]
+                    for k in ("dataset", "status", "sha256", "new_content", "rejected", "error")
+                }
+            )
+        )
+    if any(e["error"] or e["rejected"] for e in entries):
+        raise typer.Exit(1)
+
+
+@app.command()
 def profile(
     paths: Annotated[list[Path], typer.Argument(exists=True, dir_okay=False, readable=True)],
 ) -> None:
