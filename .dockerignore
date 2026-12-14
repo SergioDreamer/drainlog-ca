@@ -1,0 +1,7 @@
+.git
+.venv
+data
+_local
+docs
+**/__pycache__
+*.csv

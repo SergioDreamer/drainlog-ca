@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Lint
+        run: make lint
+      - name: Test
+        run: make test
+      - name: Build runtime image
+        run: make build
+      - name: Smoke test image
+        run: docker run --rm drainlog:dev --help

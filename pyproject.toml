@@ -1,0 +1,36 @@
+[project]
+name = "drainlog"
+version = "0.1.0"
+description = "Snapshot, profile and load PHAC wastewater CSVs to detect observed changes and stale data."
+requires-python = ">=3.13,<3.15"
+dependencies = [
+    "httpx==0.29.0",
+    "typer==0.29.3",
+    "psycopg[binary]==3.3.10",
+]
+
+[project.scripts]
+drainlog = "drainlog.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/drainlog"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
