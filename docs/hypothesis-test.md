@@ -33,6 +33,7 @@ The owner should confirm each example by hand on the PHAC page or downloaded fil
 
 ## Limits and unverified items
 
+- **Size of the changes (V0 check, 2026-12-22):** the 213,050 count treats any difference in value as a change. For 125,825 of those rows (59%), every differing field is within one part in a million (62,033 within one part in a billion). 485 fall between that and 0.1%, and 86,740 (41%) exceed 0.1%. The cause of the very small differences is unknown. Quote the total only together with this split.
 - Internet Archive captures, not official publication logs, establish the sequence.
 - No candidate unique key was proven for the trend file in every capture; `(Location, measureid)` found three duplicates in 2024-12-12.
 - A change may reflect revised values, processing/method changes, site or measure definitions, or a capture gap. No cause was assigned.

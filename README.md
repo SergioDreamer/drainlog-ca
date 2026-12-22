@@ -8,6 +8,7 @@ Requires Docker. Tests and lint run inside the image (Python 3.14.11).
 
 ```sh
 make lint test   # lint and tests in the container (test starts PostgreSQL)
+make test-integration   # acceptance checks; needs the local captures in data/
 make up          # local PostgreSQL 18
 make down
 make lock        # refresh uv.lock after editing pyproject.toml (needs uv)

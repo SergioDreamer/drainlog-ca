@@ -9,6 +9,7 @@
 | A live PHAC reload can produce identical bytes. | The stopgap collector recorded HTTP 200 responses for both files on 2026-12-11. `Last-Modified` was 2026-12-09 17:02:38 GMT, while both SHA-256 hashes matched the Dec 7 seed files. | 2026-12-11 | Verified by live fetch logs |
 | The trend schema has historical drift. | `weekStart` appeared in 2025-08 and later captures alternated between `min/max` and `t_low/t_high` fields, as documented in `docs/hypothesis-test.md`. | 2026-12-11 | Verified by capture analysis |
 | The project uses PHAC data as a small, real-world data-correctness case, not as a big-data workload. | Requirements frame the chosen platform stack as an intentional lab; the observed aggregate file is about 8.7 MB with about 64.6k rows. | 2026-12-11 | Project decision |
+| The V0 pipeline reproduces the historical counts from raw files: 213,050 aggregate rows with a value difference (of which 125,825 differ by at most one part in a million and 86,740 by more than 0.1%) and 1,323 disappearing keys. | `make test-integration` on local captures (13 Wayback aggregate captures plus the Dec 7 seed); rules in `tests/comparison.py`. The threshold split was measured in a one-off local run. | 2026-12-22 | Verified locally; cause unverified |
 
 ## Cost register notes
 - GHCR is "currently free" per GitHub, not a permanent guarantee. Re-check before relying on it (unverified; source to be added in Design).

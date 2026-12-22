@@ -1,4 +1,4 @@
-.PHONY: build lock lint test up down
+.PHONY: build lock lint test test-integration up down
 
 TEST_IMAGE ?= drainlog:test
 # The loopback-only dev database from docker-compose.yml.
@@ -17,6 +17,13 @@ lint:
 test: up
 	docker build -q --target test -t $(TEST_IMAGE) .
 	docker run --rm --network drainlog_default -e DRAINLOG_TEST_DB_URL=$(DB_URL) $(TEST_IMAGE)
+
+# Acceptance checks on the local, uncommitted captures in data/.
+test-integration: up
+	docker build -q --target test -t $(TEST_IMAGE) .
+	docker run --rm --network drainlog_default -v "$(CURDIR)/data:/data:ro" \
+		-e DRAINLOG_DATA_DIR=/data -e DRAINLOG_TEST_DB_URL=$(DB_URL) \
+		$(TEST_IMAGE) pytest -s -rs tests/test_integration.py
 
 up:
 	docker compose up -d --wait
