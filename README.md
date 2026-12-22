@@ -7,10 +7,22 @@ Snapshots PHAC National Wastewater Monitoring of Pathogens CSVs, profiles them a
 Requires Docker. Tests and lint run inside the image (Python 3.14.11).
 
 ```sh
-make lint test   # lint and tests in the container
+make lint test   # lint and tests in the container (test starts PostgreSQL)
 make up          # local PostgreSQL 18
 make down
 make lock        # refresh uv.lock after editing pyproject.toml (needs uv)
 ```
+
+## Use
+
+```sh
+drainlog fetch --store STORE                 # download both CSVs
+drainlog import-wayback DIR --store STORE    # DIR/{aggregate,trend}/YYYYMMDDHHMMSS.csv
+drainlog import-index INDEX --base DIR --store STORE   # JSON lines: path, dataset, source, captured_at, note
+drainlog load --store STORE --db URL         # or DRAINLOG_DB_URL
+drainlog profile FILE...
+```
+
+The store holds the raw files and the fetch log; the PostgreSQL `raw` schema (`snapshots`, `captures`, `aggregate_rows`, `trend_rows`) can be rebuilt from it. In containers, join the `drainlog_default` network and use host `postgres`.
 
 PHAC data and snapshots are not part of this repository and are not covered by the code licence.

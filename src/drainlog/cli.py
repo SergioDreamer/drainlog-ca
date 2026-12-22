@@ -50,6 +50,49 @@ def fetch(
         raise typer.Exit(1)
 
 
+StoreOption = Annotated[Path, typer.Option("--store", help="Store root directory.")]
+
+
+@app.command()
+def import_wayback(
+    directory: Annotated[Path, typer.Argument(exists=True, file_okay=False)],
+    store: StoreOption,
+) -> None:
+    """Import Wayback captures (DIRECTORY/{aggregate,trend}/<timestamp>.csv) into the store."""
+    from drainlog.importer import import_captures, wayback_captures
+    from drainlog.store import LocalStore
+
+    typer.echo(json.dumps(import_captures(LocalStore(store), wayback_captures(directory))))
+
+
+@app.command()
+def import_index(
+    index: Annotated[Path, typer.Argument(exists=True, dir_okay=False)],
+    base: Annotated[Path, typer.Option(exists=True, file_okay=False, help="Root for paths.")],
+    store: StoreOption,
+) -> None:
+    """Import the files listed in a JSON-lines index into the store."""
+    from drainlog.importer import import_captures, index_captures
+    from drainlog.store import LocalStore
+
+    typer.echo(json.dumps(import_captures(LocalStore(store), index_captures(index, base))))
+
+
+@app.command()
+def load(
+    store: StoreOption,
+    db: Annotated[str, typer.Option(envvar="DRAINLOG_DB_URL", help="PostgreSQL URL.")],
+) -> None:
+    """Load everything new in the store into PostgreSQL."""
+    import psycopg
+
+    from drainlog.load import load_store
+    from drainlog.store import LocalStore
+
+    with psycopg.connect(db, autocommit=True) as conn:
+        typer.echo(json.dumps(load_store(conn, LocalStore(store))))
+
+
 @app.command()
 def profile(
     paths: Annotated[list[Path], typer.Argument(exists=True, dir_okay=False, readable=True)],

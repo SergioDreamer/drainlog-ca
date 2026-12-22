@@ -1,5 +1,7 @@
 # Local development database only. The credential below is a throwaway for this
 # loopback-bound container, not a real secret.
+name: drainlog
+
 services:
   postgres:
     image: postgres:18.7

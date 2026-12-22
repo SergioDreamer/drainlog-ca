@@ -1,4 +1,4 @@
-# 02 Plan — V0 (Python → PostgreSQL), awaiting G3
+# 02 Plan — V0 (Python → PostgreSQL), G3 approved
 
 Scope: V0 only, per [01-design.md](01-design.md). No dbt, Airflow, Kubernetes, Terraform, Prometheus, SeaweedFS, reports or publishing; no cloud resources. Raw data and `*.csv` stay out of git. One task = one session = one PR; the owner commits.
 
@@ -24,7 +24,7 @@ Scope: V0 only, per [01-design.md](01-design.md). No dbt, Airflow, Kubernetes, T
 
 **4. Load and import.** `load.py`: PostgreSQL tables for snapshots (hash, dataset, source, capture time, fingerprint, original columns, status) and aggregate/trend rows (history, never overwritten); `drainlog import-wayback` reads gzip transparently; rejected files are counted, not loaded; capture time comes from the filename (Wayback capture date, not publish time).
 - Accept: all 13 aggregate + 18 trend + 2 seeds load; both trend variants present; a malformed file is rejected with zero rows loaded; rerun adds no rows or files.
-- Verify: `docker compose up -d --wait`; `docker run --rm --network host … drainlog import-wayback --db … --store /store` twice; `psql -c "select dataset, count(*) from snapshots group by 1"` identical after both runs.
+- Verify: `make up`; in containers on the `drainlog_default` network run `drainlog import-wayback`, `import-index` and `load` twice; `psql -c "select dataset, count(*) from raw.snapshots group by 1"` and store file hashes identical after both runs.
 - Learn: idempotent PostgreSQL loading and transaction boundaries.
 
 **5. Acceptance tests and close-out.** Integration tests over the real local data (skipped in CI where data is absent) plus CI-safe synthetic equivalents; update README/STATE/changelog.
