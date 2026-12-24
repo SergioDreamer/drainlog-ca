@@ -109,11 +109,23 @@ trimmed and numerically equivalent forms such as `11` and `11.0` are treated as 
 |---|---|
 | `current` | The most recently loaded aggregate snapshot and one row for each key in it. |
 | `history` | Every loaded aggregate row joined to its immutable snapshot manifest; no prior version is overwritten. |
-| `revised` / `revisions` | The same confirmed key exists in both adjacent snapshots and at least one of `w_avg`, `min`, `max` or `populationcoverage` differs after normalisation. This means **observed change**, not confirmed correction. |
+| `revised` / `revisions` | The same confirmed key exists in both adjacent snapshots and at least one of `w_avg`, `min`, `max` or `populationcoverage` differs after normalisation. This means **observed change**, not confirmed correction. The report shows only some of these prominently (see below). |
 | `missing` | A key exists in the older adjacent aggregate snapshot but not in the newer one. Cause is not assigned. |
 | `added` | A key does not exist in the older adjacent aggregate snapshot but exists in the newer one. |
 | `unchanged` | The same key exists in both adjacent snapshots and all four compared value fields are equal after normalisation. |
 | `gaps` | A `missing` aggregate key whose `weekstart` is seven days after a prior row and seven days before a later row for the same `(Location, site, measureid)`. Leading/trailing removals are not gaps; retired-site behaviour remains unverified. |
+
+**Report tiers (owner decision, 2026-12-22).** Models keep every observed change; the tiers only control what
+the report shows, and both cut-offs are dbt variables so they can be changed without reloading data.
+Relative difference is `|new - old| / max(|old|, |new|)`.
+
+| Tier | Default rule | In the report |
+|---|---|---|
+| Main finding | `w_avg` differs by more than 1% | Listed with old and new values |
+| Note | `w_avg` differs by more than 0.0001% up to 1%; or `min`, `max`, `populationcoverage` differ by more than 0.0001% | Counts only |
+| Noise | Differences of 0.0001% or less | Mentioned once in the method text |
+
+The defaults are a judgment to test with prospects, not a standard. No minimum absolute difference for now.
 
 The dbt output is aggregate-row status; trend data is retained and schema-normalised for V0/V1
 drift checks but has no row-level `revised/missing/added/unchanged` model until a valid key is verified.

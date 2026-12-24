@@ -10,4 +10,7 @@
 - V1 dbt: refine the `gaps` model beyond single-week interior holes so multi-week missing interior periods are also caught (current design definition in 01-design.md covers only one missing week between two present weeks).
 - dbt OSS 2.x (Rust, Apache 2.0): evaluate after V2 as an alternative to dbt-core 1.12.
 - RustFS: re-evaluate as a SeaweedFS alternative once its S3 conditional-write behaviour is documented officially.
+- Per-measure or per-site materiality rules (including a minimum absolute change) if prospects supply domain rules.
+- Coverage-shift caveat between weeks ("this value covers less of the population than the week before"): consider only if prospects ask.
+- Current-versus-historical level comparisons: not planned; this is virus-level interpretation, a stated non-goal.
 - V2.5 if setup deferral is triggered: Grafana first, then SeaweedFS; neither component is permanently cut.
