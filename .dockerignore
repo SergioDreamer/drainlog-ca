@@ -5,3 +5,8 @@ _local
 docs
 **/__pycache__
 *.csv
+# dbt build output, never needed in an image
+dbt/target
+dbt/logs
+dbt/dbt_packages
+dbt/.user.yml

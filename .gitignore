@@ -10,6 +10,12 @@ __pycache__/
 .env
 .env.*
 
+# dbt build output (compiled SQL, run artifacts, logs) and local package installs
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+
 # Terraform
 .terraform/
 *.tfstate

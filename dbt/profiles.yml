@@ -1,0 +1,21 @@
+# Connection profile used by `dbt build`.
+#
+# Defaults match docker-compose.yml: a throwaway development database bound to
+# 127.0.0.1, not a secret. Override with the DBT_PG* variables when running against
+# another host (for example DBT_PGHOST=127.0.0.1 from the macOS host, or
+# DBT_PGDATABASE=<temporary test database> from the tests).
+drainlog:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_PGHOST', 'postgres') }}"
+      port: 5432
+      user: "{{ env_var('DBT_PGUSER', 'drainlog') }}"
+      password: "{{ env_var('DBT_PGPASSWORD', 'drainlog-dev') }}"
+      dbname: "{{ env_var('DBT_PGDATABASE', 'drainlog') }}"
+      # Base schema. Models override it with their own schema (see
+      # macros/generate_schema_name.sql), which is what produces `staging` and `marts`.
+      schema: "{{ env_var('DBT_PGSCHEMA', 'analytics') }}"
+      threads: 4
+      connect_timeout: 10

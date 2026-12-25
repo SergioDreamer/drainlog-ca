@@ -1,0 +1,83 @@
+version: 2
+
+# The loader's schema (src/drainlog/load.py). dbt reads these tables and never writes to
+# them; the source tests below are the contract the loader must keep.
+sources:
+  - name: raw
+    description: "Immutable PHAC snapshots and their rows, written only by `drainlog load`."
+    schema: raw
+    tables:
+      - name: snapshots
+        description: >
+          One row per distinct file content, identified by dataset and SHA-256. Rows are
+          never updated or deleted, so a snapshot id is a stable handle on one published file.
+        columns:
+          - name: id
+            description: "Surrogate key used by the row tables."
+            data_tests:
+              - unique
+              - not_null
+          - name: dataset
+            description: "Which CSV this content came from."
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["wastewater_aggregate", "wastewater_trend"]
+          - name: sha256
+            description: "Content hash of the raw file; the truth about whether anything changed."
+            data_tests:
+              - not_null
+          - name: status
+            description: "`rejected` files are kept and counted but contribute no rows."
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["loaded", "rejected"]
+
+      - name: captures
+        description: >
+          Every time a content was observed, with its source and UTC capture time. The same
+          snapshot can be captured many times; consecutive captures of one snapshot are one
+          version (see the `versions` model).
+        columns:
+          - name: snapshot_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'snapshots')
+                    field: id
+          - name: captured_at
+            data_tests:
+              - not_null
+
+      - name: aggregate_rows
+        description: >
+          One row per site, week and measure, stored as text exactly as published. Trimming
+          and numeric comparison happen in `stg_aggregate`, not here.
+        columns:
+          - name: snapshot_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'snapshots')
+                    field: id
+          - name: row_number
+            data_tests:
+              - not_null
+
+      - name: trend_rows
+        description: >
+          Current-snapshot trend rows, normalised to canonical column names. Kept for schema
+          drift checks only: no unique key is proven, so there are no row-level status models.
+        columns:
+          - name: snapshot_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'snapshots')
+                    field: id

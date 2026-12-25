@@ -1,0 +1,39 @@
+# dbt project for drainlog-ca.
+#
+# The `raw` schema is loaded by the Python CLI (`drainlog load`) and is read-only here.
+# Every model below is built from it into the `staging` and `marts` schemas, so the
+# loader's tables are never touched by dbt.
+
+name: drainlog
+version: 1.0.0
+config-version: 2
+
+profile: drainlog
+
+# dbt OSS 2.x is a different, Rust-based line (docs/01-design.md, section 3). Fail loudly
+# instead of silently producing different SQL.
+require-dbt-version: [">=1.12.0", "<2.0.0"]
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+target-path: "target"
+log-path: "logs"
+clean-targets: ["target", "logs", "dbt_packages"]
+
+# Tier cut-offs (docs/01-design.md, section 2). Both are dbt variables so the rule can be
+# changed with `--vars` or here, without reloading any data.
+vars:
+  main_threshold: 0.01
+  noise_threshold: 0.000001
+
+models:
+  drainlog:
+    staging:
+      # Views: no storage, always current, cheap to rebuild on every run.
+      +materialized: view
+      +schema: staging
+    marts:
+      # Tables: the report reads them repeatedly, so pay the build cost once.
+      +materialized: table
+      +schema: marts
