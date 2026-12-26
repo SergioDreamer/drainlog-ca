@@ -1,16 +1,20 @@
--- Missing keys that look like a hole inside a series rather than a series ending.
+-- Missing keys that are holes inside a series rather than the end of one.
 --
--- A key is a gap when its series (Location, site, measureid) is present in the NEWER version
--- exactly seven days before and exactly seven days after the missing week. Leading and
--- trailing removals are therefore not gaps: a retired site is not a hole.
+-- A missing key is a gap when the NEWER version still has rows for the same series
+-- (Location, site, measureid) both before and after the missing week. A series that simply
+-- starts later or ends earlier therefore produces no gaps: only interior holes count.
 --
--- This is deliberately narrow: it catches one missing week between two present weeks. A
--- multi-week hole is not caught yet (docs/backlog.md).
+-- `gap_kind` separates a clean single-week hole (both neighbours exactly seven days away)
+-- from a wider hole, where the series skips several weeks. `days_before` and `days_after`
+-- say how far the nearest present weeks are, so a three-week hole is visible as such.
+--
+-- Weeks are compared as dates, not as EpiWeek numbers: EpiWeek restarts at 1 every year, so
+-- "the previous week" arithmetic would need year-rollover logic, while weekstart is the date
+-- the series is actually indexed by. Every real weekstart is a valid YYYY-MM-DD (checked on
+-- all 753,976 loaded rows), and the regex keeps a malformed value from reaching the cast.
 
 {{ config(materialized='table') }}
 
--- MATERIALIZED keeps the regex filter and the date cast in separate steps: the cast is only
--- evaluated on rows that already passed the filter, so a malformed weekstart cannot error.
 with missing as materialized (
 
     select
@@ -28,17 +32,58 @@ with missing as materialized (
 
 ),
 
-newer_weeks as materialized (
+present as materialized (
 
     select
         snapshot_id,
         location,
         site,
         measureid,
-        weekstart,
         weekstart::date as weekstart_date
     from {{ ref('stg_aggregate') }}
     where weekstart ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+
+),
+
+-- One list per series and snapshot: the weeks that are present, plus the weeks that are
+-- missing from that same snapshot.
+series as (
+
+    select snapshot_id, location, site, measureid, weekstart_date, true as is_present
+    from present
+
+    union all
+
+    select new_snapshot_id, location, site, measureid, weekstart_date, false as is_present
+    from missing
+
+),
+
+with_neighbours as (
+
+    select
+        snapshot_id,
+        location,
+        site,
+        measureid,
+        weekstart_date,
+        is_present,
+
+        -- Nearest present week before and after, ignoring missing rows in between. FILTER
+        -- keeps the window frame from picking up a neighbouring missing week as a neighbour.
+        max(weekstart_date) filter (where is_present) over (
+            partition by snapshot_id, location, site, measureid
+            order by weekstart_date
+            rows between unbounded preceding and 1 preceding
+        ) as previous_present_date,
+
+        min(weekstart_date) filter (where is_present) over (
+            partition by snapshot_id, location, site, measureid
+            order by weekstart_date
+            rows between 1 following and unbounded following
+        ) as next_present_date
+
+    from series
 
 )
 
@@ -50,18 +95,25 @@ select
     m.site,
     m.weekstart,
     m.measureid,
-    before.weekstart as previous_weekstart,
-    after.weekstart as next_weekstart
-from missing m
-join newer_weeks before
-    on before.snapshot_id = m.new_snapshot_id
-   and before.location = m.location
-   and before.site = m.site
-   and before.measureid = m.measureid
-   and before.weekstart_date = m.weekstart_date - 7
-join newer_weeks after
-    on after.snapshot_id = m.new_snapshot_id
-   and after.location = m.location
-   and after.site = m.site
-   and after.measureid = m.measureid
-   and after.weekstart_date = m.weekstart_date + 7
+
+    n.previous_present_date as previous_weekstart,
+    n.next_present_date as next_weekstart,
+    n.weekstart_date - n.previous_present_date as days_before,
+    n.next_present_date - n.weekstart_date as days_after,
+
+    case
+        when n.weekstart_date - n.previous_present_date = 7
+         and n.next_present_date - n.weekstart_date = 7 then 'single_week'
+        else 'multi_week'
+    end as gap_kind
+
+from with_neighbours n
+join missing m
+    on m.new_snapshot_id = n.snapshot_id
+    and m.location = n.location
+    and m.site = n.site
+    and m.measureid = n.measureid
+    and m.weekstart_date = n.weekstart_date
+where not n.is_present
+  and n.previous_present_date is not null
+  and n.next_present_date is not null

@@ -170,8 +170,10 @@ models:
 
   - name: gaps
     description: >
-      Missing keys whose series is present in the newer version exactly seven days before and
-      exactly seven days after: a single-week hole inside a series, not a series ending.
+      Missing keys that are interior to their series: the newer version has rows for the same
+      (Location, site, measureid) both before and after the missing week. A series that starts
+      late or ends early produces no gaps. gap_kind separates a clean single-week hole from a
+      wider one.
     columns:
       - name: pair_number
         data_tests:
@@ -189,10 +191,27 @@ models:
         data_tests:
           - not_null
       - name: previous_weekstart
-        description: "The week present before the hole, in the newer version."
+        description: "The nearest present week before the hole, in the newer version."
         data_tests:
           - not_null
       - name: next_weekstart
-        description: "The week present after the hole, in the newer version."
+        description: "The nearest present week after the hole, in the newer version."
         data_tests:
           - not_null
+      - name: days_before
+        description: "Days between the nearest present week before the hole and the missing week."
+        data_tests:
+          - not_null
+      - name: days_after
+        description: "Days between the missing week and the nearest present week after it."
+        data_tests:
+          - not_null
+      - name: gap_kind
+        description: >
+          single_week when both neighbours are exactly seven days away, otherwise multi_week
+          (the series skips several weeks).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["single_week", "multi_week"]

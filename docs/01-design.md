@@ -113,7 +113,7 @@ trimmed and numerically equivalent forms such as `11` and `11.0` are treated as 
 | `missing` | A key exists in the older adjacent aggregate snapshot but not in the newer one. Cause is not assigned. |
 | `added` | A key does not exist in the older adjacent aggregate snapshot but exists in the newer one. |
 | `unchanged` | The same key exists in both adjacent snapshots and all four compared value fields are equal after normalisation. |
-| `gaps` | A `missing` aggregate key whose `weekstart` is seven days after a prior row and seven days before a later row for the same `(Location, site, measureid)`. Leading/trailing removals are not gaps; retired-site behaviour remains unverified. |
+| `gaps` | A `missing` aggregate key that is **interior** to its series: the newer version still has rows for the same `(Location, site, measureid)` both before and after the missing `weekstart`. `gap_kind` is `single_week` when both neighbours are exactly seven days away, otherwise `multi_week`; `days_before`/`days_after` record the distance to the nearest present week. Leading/trailing removals are not gaps; retired-site behaviour remains unverified. |
 
 **Report tiers (owner decision, 2026-12-22).** Models keep every observed change; the tiers only control what
 the report shows, and both cut-offs are dbt variables so they can be changed without reloading data.
