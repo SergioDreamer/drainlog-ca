@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_aggregate
+    description: >
+      Cleaned aggregate rows: one row per snapshot, site, week and measure. Values are
+      trimmed and numbers normalised to text, so "11" and "11.0" are equal. The row still
+      says nothing about whether a value changed.
+    columns:
+      - name: snapshot_id
+        description: "The loaded file this row came from (raw.snapshots.id)."
+        data_tests:
+          - not_null
+      - name: row_number
+        description: "1-based position of the row in the published file."
+        data_tests:
+          - not_null
+      - name: location
+        description: "Reporting location as published, trimmed."
+        data_tests:
+          - not_null
+      - name: site
+        description: >
+          Sampling site as published, trimmed. Blank in about half of the historical rows;
+          an empty string, not NULL, so two versions of the same row still match.
+        data_tests:
+          - not_null
+      - name: weekstart
+        description: "First day of the ISO week (YYYY-MM-DD), trimmed. Kept as text."
+        data_tests:
+          - not_null
+      - name: measureid
+        description: "Measure identifier as published, trimmed."
+        data_tests:
+          - not_null
+      - name: w_avg
+        description: "Weekly average, normalised number as text. Empty string when blank."
+      - name: min
+        description: "Weekly minimum, normalised number as text. Empty string when blank."
+      - name: max
+        description: "Weekly maximum, normalised number as text. Empty string when blank."
+      - name: populationcoverage
+        description: >
+          Population coverage, normalised number as text. Blank in about 60% of the
+          historical rows, so blank-to-value changes are expected and tiered like any other.
+
+  - name: stg_trend
+    description: >
+      Cleaned current-snapshot trend rows. Staging only: no key is proven, so this model
+      has no version or change logic and exists for schema-drift checks.
+    columns:
+      - name: snapshot_id
+        description: "The loaded file this row came from (raw.snapshots.id)."
+        data_tests:
+          - not_null
+      - name: row_number
+        description: "1-based position of the row in the published file."
+        data_tests:
+          - not_null
+      - name: interval_lower
+        description: >
+          Lower end of the published interval. The loader maps both historical variants
+          (min and t_low) here; the two are NOT proven to mean the same thing.
+      - name: interval_upper
+        description: "Upper end of the published interval (max or t_high). See interval_lower."
+      - name: weekstart
+        description: "First day of the ISO week. NULL in files published before 2025-08."

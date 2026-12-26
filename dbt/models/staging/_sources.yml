@@ -81,3 +81,6 @@ sources:
                   arguments:
                     to: source('raw', 'snapshots')
                     field: id
+          - name: row_number
+            data_tests:
+              - not_null
