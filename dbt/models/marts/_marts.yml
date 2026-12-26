@@ -1,0 +1,198 @@
+version: 2
+
+models:
+  - name: versions
+    description: >
+      One row per pair of neighbouring versions of the aggregate file. A version is one
+      distinct published content, not one download: repeated captures of the same bytes
+      collapse, and a reversion (A, B, A) counts as a new version. Counts are per pair;
+      unchanged keys are counted, never stored (decision D2).
+    columns:
+      - name: pair_number
+        description: "1-based position of the pair in capture order; pair 1 compares versions 1 and 2."
+        data_tests:
+          - unique
+          - not_null
+      - name: old_snapshot_id
+        description: "The older version's file (raw.snapshots.id)."
+        data_tests:
+          - not_null
+      - name: new_snapshot_id
+        description: "The newer version's file (raw.snapshots.id)."
+        data_tests:
+          - not_null
+      - name: old_captured_at
+        description: "When the older version's content was observed."
+        data_tests:
+          - not_null
+      - name: new_captured_at
+        description: "When the newer version's content was observed."
+        data_tests:
+          - not_null
+      - name: added_count
+        description: "Keys present only in the newer version."
+        data_tests:
+          - not_null
+      - name: missing_count
+        description: "Keys present only in the older version."
+        data_tests:
+          - not_null
+      - name: revised_count
+        description: "Keys present in both versions with at least one of the four compared fields changed."
+        data_tests:
+          - not_null
+      - name: unchanged_count
+        description: "Keys present in both versions with all four compared fields equal."
+        data_tests:
+          - not_null
+
+  - name: current
+    description: >
+      The rows of the most recent version: what the published file says now. Reads the version
+      list directly, so it also works when only one version has ever been captured.
+    columns:
+      - name: snapshot_id
+        description: "The file these rows come from."
+        data_tests:
+          - not_null
+      - name: captured_at
+        description: "When that content was observed."
+        data_tests:
+          - not_null
+      - name: location
+        data_tests:
+          - not_null
+      - name: site
+        description: "Blank in about half of the real rows; empty string, not NULL."
+        data_tests:
+          - not_null
+      - name: weekstart
+        data_tests:
+          - not_null
+      - name: measureid
+        data_tests:
+          - not_null
+
+  - name: history
+    description: >
+      Every loaded aggregate row with the first and last time its file was seen. Capture
+      times belong to the file content, not to the row, and capture_count measures how often
+      we looked, not how often PHAC published.
+    columns:
+      - name: snapshot_id
+        data_tests:
+          - not_null
+      - name: row_number
+        data_tests:
+          - not_null
+      - name: first_captured_at
+        data_tests:
+          - not_null
+      - name: last_captured_at
+        data_tests:
+          - not_null
+      - name: capture_count
+        data_tests:
+          - not_null
+
+  - name: revisions
+    description: >
+      One row per key, version pair and changed field. This is an observed change, not a
+      confirmed correction. Tiers control what the report shows; every change is stored.
+    columns:
+      - name: pair_number
+        description: "The version pair this change belongs to (see versions)."
+        data_tests:
+          - not_null
+      - name: location
+        data_tests:
+          - not_null
+      - name: site
+        data_tests:
+          - not_null
+      - name: weekstart
+        data_tests:
+          - not_null
+      - name: measureid
+        data_tests:
+          - not_null
+      - name: field
+        description: "Which compared field changed."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["w_avg", "min", "max", "populationcoverage"]
+      - name: old_value
+        description: "Value in the older version, normalised text. Empty string when blank."
+      - name: new_value
+        description: "Value in the newer version, normalised text. Empty string when blank."
+      - name: relative_difference
+        description: >
+          |new - old| / max(|old|, |new|). NULL when either side is not a number, because
+          there is no relative difference to take.
+      - name: tier
+        description: >
+          noise = at or below noise_threshold; main = w_avg above main_threshold or a
+          blank/non-numeric w_avg; note = everything else, including exactly 1%.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["main", "note", "noise"]
+
+  - name: row_status
+    description: >
+      Keys that appeared or disappeared between two neighbouring versions. No cause is
+      assigned: a disappearance may be a retirement, a withdrawn week or a re-cut file.
+    columns:
+      - name: pair_number
+        data_tests:
+          - not_null
+      - name: location
+        data_tests:
+          - not_null
+      - name: site
+        data_tests:
+          - not_null
+      - name: weekstart
+        data_tests:
+          - not_null
+      - name: measureid
+        data_tests:
+          - not_null
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["added", "missing"]
+
+  - name: gaps
+    description: >
+      Missing keys whose series is present in the newer version exactly seven days before and
+      exactly seven days after: a single-week hole inside a series, not a series ending.
+    columns:
+      - name: pair_number
+        data_tests:
+          - not_null
+      - name: location
+        data_tests:
+          - not_null
+      - name: site
+        data_tests:
+          - not_null
+      - name: weekstart
+        data_tests:
+          - not_null
+      - name: measureid
+        data_tests:
+          - not_null
+      - name: previous_weekstart
+        description: "The week present before the hole, in the newer version."
+        data_tests:
+          - not_null
+      - name: next_weekstart
+        description: "The week present after the hole, in the newer version."
+        data_tests:
+          - not_null

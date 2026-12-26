@@ -19,10 +19,18 @@
 {%- endmacro %}
 
 
+{#
+  What counts as a number. Deliberately the same expression as tests/comparison.py:
+  optional sign, digits with an optional decimal part, optional exponent.
+#}
+{% macro number_pattern() -%}
+    '^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?$'
+{%- endmacro %}
+
+
 {% macro normalised_number(column) -%}
     case
-        when {{ trimmed_text(column) }}
-            ~ '^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?$'
+        when {{ trimmed_text(column) }} ~ {{ number_pattern() }}
             then trim_scale({{ trimmed_text(column) }}::numeric)::text
         else {{ trimmed_text(column) }}
     end
