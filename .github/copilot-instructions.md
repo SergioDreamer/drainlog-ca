@@ -69,5 +69,6 @@ A throwaway collector lives in a separate private repo (`drainlog-ca-raw`), buil
 - The owner makes all commits and pushes. Never run `git commit`, `git push` or rewrite history. At the end of a task, suggest a one-line conventional message and list the changed files. No Co-authored-by trailer.
 - Docs, commit messages and code comments describe the project, not how it was produced. The stopgap and hypothesis briefs are in `docs/`; other working prompts (e.g. the prospect search) live in `_local/` (gitignored); keep them there.
 - Docs are written for the owner and future readers in plain language (see the glossary in docs/00-requirements.md).
+- Technical learning/portfolio guides live in `docs/guides/<tech>.md` (lowercase slug, no numeric prefix, starting with `docs/guides/dbt.md`). They are living documents updated as the project grows. Propose each new guide with a short justification and wait for owner approval before creating it. Never put PHAC data or derived PHAC values in them before G1.
 - Call historical value differences "observed changes" unless an official PHAC notice or verified source confirms the cause. Never use "correction" as the default label.
 - Do not claim PHAC adoption, named external users, health outcomes or production scale without evidence recorded in docs/claims.md.
