@@ -15,6 +15,7 @@ from drainlog.importer import Capture, import_captures, wayback_captures
 from drainlog.load import load_store
 from drainlog.schema import AGGREGATE, TREND
 from drainlog.store import LocalStore
+from test_dbt import dbt_available, run_dbt_build
 
 DATA_DIR = os.environ.get("DRAINLOG_DATA_DIR")
 
@@ -55,8 +56,8 @@ def _files(root: Path) -> dict[str, str]:
     }
 
 
-def test_v0_acceptance_on_real_captures(test_db_connection, tmp_path):
-    data = Path(DATA_DIR)
+def _real_captures(data: Path) -> list[Capture]:
+    """The 13 Wayback aggregate captures, 18 trend captures and the two seed copies."""
     captures = wayback_captures(data / "wayback")
     assert [c.dataset for c in captures].count(AGGREGATE) == 13
     assert [c.dataset for c in captures].count(TREND) == 18
@@ -64,6 +65,12 @@ def test_v0_acceptance_on_real_captures(test_db_connection, tmp_path):
         path = data / name
         assert hashlib.sha256(path.read_bytes()).hexdigest() == sha256
         captures.append(Capture(path, dataset, "seed", captured_at))
+    return captures
+
+
+def test_v0_acceptance_on_real_captures(test_db_connection, tmp_path):
+    data = Path(DATA_DIR)
+    captures = _real_captures(data)
     # A real capture cut off mid-row stands in for a damaged download.
     damaged = tmp_path / "damaged.csv"
     damaged.write_bytes((data / SEEDS[0][1]).read_bytes()[:100_000])
@@ -105,3 +112,32 @@ def test_v0_acceptance_on_real_captures(test_db_connection, tmp_path):
     assert aggregate["changed"] == 213_050
     assert aggregate["removed"] == 1_323
     assert trend["removed"] == 11
+
+
+@pytest.mark.skipif(
+    not dbt_available(),
+    reason="needs the dbt executable and the dbt project (run inside the image)",
+)
+def test_v1_dbt_acceptance_on_real_captures(test_db_connection, tmp_path):
+    """The T1 acceptance numbers on the owner's captures (docs/03-v1-plan.md, T1)."""
+    store = LocalStore(tmp_path / "store")
+    import_captures(store, _real_captures(Path(DATA_DIR)))
+    load_store(test_db_connection, store)
+
+    run_dbt_build(test_db_connection, tmp_path)
+
+    pairs, revised, missing, added = test_db_connection.execute(
+        "SELECT count(*), sum(revised_count), sum(missing_count), sum(added_count) "
+        "FROM marts.versions"
+    ).fetchone()
+    tiers = dict(
+        test_db_connection.execute(
+            "SELECT tier, count(*) FROM marts.revisions WHERE field = 'w_avg' GROUP BY tier"
+        ).fetchall()
+    )
+    print(f"\npairs={pairs} revised={revised} missing={missing} added={added} w_avg={tiers}")
+
+    # Expected values from the plan; if one differs, report it rather than tune the rules.
+    assert (pairs, revised, missing) == (13, 213_050, 1_323)
+    assert tiers["noise"] == 143_305
+    assert tiers["main"] == 29_703

@@ -1,4 +1,4 @@
-.PHONY: build lock lint test test-integration up down
+.PHONY: build lock lint test test-integration dbt up down
 
 TEST_IMAGE ?= drainlog:test
 # The loopback-only dev database from docker-compose.yml.
@@ -24,6 +24,12 @@ test-integration: up
 	docker run --rm --network drainlog_default -v "$(CURDIR)/data:/data:ro" \
 		-e DRAINLOG_DATA_DIR=/data -e DRAINLOG_TEST_DB_URL=$(DB_URL) \
 		$(TEST_IMAGE) pytest -s -rs tests/test_integration.py
+
+# Build the dbt models in the compose database. Load the captures first
+# (`drainlog load`), because dbt only reads the raw schema.
+dbt: up
+	docker build -q --target test -t $(TEST_IMAGE) .
+	docker run --rm --network drainlog_default $(TEST_IMAGE) dbt build --project-dir /app/dbt
 
 up:
 	docker compose up -d --wait
