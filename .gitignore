@@ -24,3 +24,6 @@ dbt/.user.yml
 !*.tfvars.example
 
 .DS_Store
+
+# Patches
+*.patch
