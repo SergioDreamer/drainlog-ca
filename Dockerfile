@@ -8,6 +8,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
 COPY dbt ./dbt
+RUN chmod -R a+rX /app/dbt
 
 # Test image: runtime deps plus pytest and ruff.
 FROM base AS test

@@ -8,7 +8,7 @@
 - Versioning: consecutive captures of identical content collapse, a reversion (A, B, A) is a new
   version; relative difference with noise/main/note tiers (`noise_threshold` 0.000001,
   `main_threshold` 0.01, exactly 1% is `note`).
-- `make dbt` runs `dbt build` against the compose database: 8 models and 76 data tests (84 nodes).
+- `make dbt` runs `dbt build` against the compose database: 8 models and 77 data tests (85 nodes).
 - Synthetic pytest acceptance for every rule (`tests/test_dbt.py`); the real-data acceptance in
   `make test-integration` adds 13 pairs, 213,050 revised keys, 1,323 missing keys and `w_avg`
   143,305 noise / 29,703 main.

@@ -1,7 +1,7 @@
 -- One row per site, week and measure, cleaned but not yet compared.
 --
 -- The raw rows are text exactly as published. Here they become:
---   * trimmed, with empty fields turned into NULL;
+--   * trimmed, keeping empty fields as empty strings (not NULL, so blank keys still join);
 --   * numbers normalised so "11" and "11.0" are the same value;
 --   * otherwise left as text, so an unexpected value is visible instead of silently lost.
 --

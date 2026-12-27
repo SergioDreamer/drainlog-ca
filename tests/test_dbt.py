@@ -6,7 +6,8 @@ exists because the plan names it (docs/03-v1-plan.md, T1):
 
   * revised, added, missing, unchanged;
   * a reversion (content A -> B -> A) is a new version, and a repeated capture is not;
-  * a single-week gap and a multi-week gap;
+  * a single-week gap, a multi-week gap, and leading/trailing removals that are NOT gaps;
+  * numeric equivalence ("100" == " 100.00 ") and blank `site` ("") matching across versions;
   * noise, note and main tiers, including a difference of exactly 1% (which is `note`);
   * a blank-to-value change on w_avg (which is `main`).
 
@@ -60,18 +61,23 @@ def row(number: int, **overrides: str) -> dict[str, str]:
     }
 
 
-# Content A: weeks 1-7, then 10-12 (9 is absent so 10-12 can be interior), and week 14 blank.
-A_ROWS = [row(n) for n in (1, 2, 3, 4, 5, 6, 7, 10, 11, 12)]
-A_ROWS[0] = row(1, w_avg="99")  # 99 -> 100 is exactly 1%: note, not main
+# Content A: leading week 0, weeks 1-7, then 10-12 (9 absent so 10-12 are interior),
+# week 14 blank, plus an unchanged blank-site row at week 7.
+A_ROWS = [row(n) for n in (0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12)]
+A_ROWS[1] = row(1, w_avg="99")  # 99 -> 100 is exactly 1%: note, not main
 A_ROWS.append(row(14, w_avg="", min="", max="", populationcoverage=""))
+A_ROWS.append(row(7, site=""))  # blank site stays "" (not NULL) so it joins across versions
 
-# Content B: week 6 and 10-12 removed, 8/9/13 added, 14 filled in.
-B_ROWS = [row(n) for n in (1, 2, 3, 4, 5, 7, 8, 9, 13)]
+# Content B: leading week 0, week 6 and 10-12 removed; 8/9/13 and trailing week 15 added;
+# week 7 formatted differently but numerically equal; week 14 filled in; blank-site row kept.
+B_ROWS = [row(n) for n in (1, 2, 3, 4, 5, 7, 8, 9, 13, 15)]
 B_ROWS[1] = row(2, w_avg="102")  # +2%: main
 B_ROWS[2] = row(3, w_avg="100.00001")  # ~1e-7 relative: noise
 B_ROWS[3] = row(4, min="60")  # min is never main: note
 B_ROWS[4] = row(5, populationcoverage="")  # blank on a non-w_avg field: note
+B_ROWS[5] = row(7, w_avg=" 100.00 ", min="50.0", max=" 150", populationcoverage="0.50")  # unchanged
 B_ROWS.append(row(14, w_avg="5", min="1", max="9", populationcoverage="0.5"))
+B_ROWS.append(row(7, site=""))  # must match A's blank-site row as unchanged
 
 
 def run_dbt_build(conn, tmp_path: Path) -> None:
@@ -80,6 +86,7 @@ def run_dbt_build(conn, tmp_path: Path) -> None:
     env = {
         **os.environ,
         "DBT_PGHOST": info.host or "postgres",
+        "DBT_PGPORT": str(info.port or 5432),
         "DBT_PGUSER": info.user or "drainlog",
         "DBT_PGPASSWORD": info.password or "",
         "DBT_PGDATABASE": info.dbname,
@@ -158,8 +165,8 @@ def test_dbt_models_on_synthetic_data(test_db_connection, tmp_path):
         "revised_count, unchanged_count FROM marts.versions ORDER BY pair_number"
     ).fetchall()
     assert versions == [
-        (1, content_a, content_b, 3, 4, 6, 1),
-        (2, content_b, content_a, 4, 3, 6, 1),
+        (1, content_a, content_b, 4, 5, 6, 2),
+        (2, content_b, content_a, 5, 4, 6, 2),
     ]
 
     # Tiers: exactly 1% is note, +2% is main, ~1e-7 is noise, min/popcov changes are note,
@@ -191,19 +198,23 @@ def test_dbt_models_on_synthetic_data(test_db_connection, tmp_path):
             "SELECT status, count(*) FROM marts.row_status WHERE pair_number = 1 GROUP BY status"
         ).fetchall()
     )
-    assert statuses == {"added": 3, "missing": 4}
+    assert statuses == {"added": 4, "missing": 5}
 
     # Week 6 is a single-week hole; weeks 10-12 sit in a wider hole.
+    # Leading week 0 (pair 1) and trailing week 15 (pair 2) are NOT interior, so not gaps.
     gap_kinds = dict(
         conn.execute("SELECT gap_kind, count(*) FROM marts.gaps GROUP BY gap_kind").fetchall()
     )
     assert gap_kinds == {"single_week": 2, "multi_week": 5}
+    gap_weeks = {r[0] for r in conn.execute("SELECT weekstart FROM marts.gaps").fetchall()}
+    assert week(0).isoformat() not in gap_weeks
+    assert week(15).isoformat() not in gap_weeks
     single_week = conn.execute(
         "SELECT weekstart FROM marts.gaps WHERE pair_number = 1 AND gap_kind = 'single_week'"
     ).fetchall()
     assert single_week == [(week(6).isoformat(),)]
 
-    # The latest version is the reverted content A: 11 rows, version 3.
+    # The latest version is the reverted content A: 13 rows, version 3.
     assert conn.execute("SELECT count(*) FROM marts.current").fetchone()[0] == len(A_ROWS)
     assert conn.execute("SELECT DISTINCT version_number FROM marts.current").fetchall() == [(3,)]
     assert conn.execute("SELECT DISTINCT snapshot_id FROM marts.current").fetchall() == [

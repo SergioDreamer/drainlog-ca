@@ -54,7 +54,9 @@ series as (
 
     union all
 
-    select new_snapshot_id, location, site, measureid, weekstart_date, false as is_present
+    -- DISTINCT prevents fan-out if a reversion makes the same snapshot `new_snapshot_id`
+    -- in more than one pair with the same missing week.
+    select distinct new_snapshot_id, location, site, measureid, weekstart_date, false as is_present
     from missing
 
 ),

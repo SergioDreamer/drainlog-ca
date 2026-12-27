@@ -10,7 +10,7 @@ drainlog:
     dev:
       type: postgres
       host: "{{ env_var('DBT_PGHOST', 'postgres') }}"
-      port: 5432
+      port: "{{ env_var('DBT_PGPORT', '5432') | as_number }}"
       user: "{{ env_var('DBT_PGUSER', 'drainlog') }}"
       password: "{{ env_var('DBT_PGPASSWORD', 'drainlog-dev') }}"
       dbname: "{{ env_var('DBT_PGDATABASE', 'drainlog') }}"
