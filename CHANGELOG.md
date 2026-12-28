@@ -1,5 +1,21 @@
 # Changelog
 
+## V1 (licence review), 2026-12
+
+- `docs/g1-licence-review.md`: 26-row evidence table covering the Canada.ca Terms and Conditions,
+  OGL-Canada v2.0, Open Government Portal coverage, partner-laboratory rights and the exact dataset
+  title and author, each with an official link, quoted wording and the date checked.
+- OGL-Canada v2.0 is not identified as covering the two current CSV URLs; no portal record or
+  resource exists for either filename, and the only PHAC wastewater record lists older `covidLive`
+  URLs. Drainlog relies on the Canada.ca terms instead, for non-commercial reproduction only.
+- Publication scope: counts and selected old/new values are in scope; raw-file redistribution is
+  held pending a reply from PHAC. The licence question was emailed to
+  `nmlwastewater@phac-aspc.gc.ca` on 2026-12-27; no reply as of 2026-12-28.
+- `DATA_LICENSE.md`: separates the code licence from PHAC data, quotes the terms relied on, states
+  the pass-through obligation on reusers, and lists the three open questions. Contains no PHAC data.
+- No code changes. `LICENSE` is still absent, so `DATA_LICENSE.md` refers to the code licence as
+  "to be added in `LICENSE`".
+
 ## V1 (dbt models), 2026-12
 
 - dbt-core 1.12.8 and dbt-postgres 1.11.0 in the images; dbt build artifacts stay out of git and the image.

@@ -74,7 +74,7 @@ local and private processing is already permitted under the existing project rul
 |---|---|---|---|
 | **(a) Counts only** | Numbers of observed changes, additions and disappearances, by virus and location. No individual values. | Lowest exposure. These are facts about the data rather than a reproduction of it, and they carry no partner-derived measurements. Still attributed, because the counts derive from PHAC material. | **In scope** |
 | **(b) Selected old and new values** | The largest observed changes with their before and after values, as the T2 report specifies. | Covered by "reproduce the materials in whole or in part ... in any format" (row 1); "in part" is the operative phrase. Requires the full attribution block, capture timestamps and no implication of endorsement (rows 1, 5, 12). | **In scope** |
-| **(c) Raw files** | Redistribution of `wastewater_aggregate.csv` and `wastewater_trend.csv` themselves. | Highest exposure. It is whole-file reproduction rather than "in part"; the third-party carve-outs in rows 4 and 11 bite hardest on bulk redistribution of partner-derived values; and it duplicates PHAC's own distribution without adding public value. "Unless otherwise specified" (row 2) has not been tested against a dataset-specific restriction. | **Held** — put to PHAC in the email (Appendix A, question 3) |
+| **(c) Raw files** | Redistribution of `wastewater_aggregate.csv` and `wastewater_trend.csv` themselves. | Highest exposure. It is whole-file reproduction rather than "in part"; the third-party carve-outs in rows 4 and 11 bite hardest on bulk redistribution of partner-derived values; and it duplicates PHAC's own distribution without adding public value. "Unless otherwise specified" (row 2) has not been tested against a dataset-specific restriction. | **Held** — put to PHAC in the email sent 2026-12-27 (Appendix A) |
 
 (a) and (b) are not alternatives: the T2 report contains count sections and a largest-changes
 section, so both are needed for the report to be built as designed.
@@ -123,43 +123,17 @@ page's "last updated" date. Row 5 and row 12 are why the independence sentence i
 - PHAC confirms or denies partner-laboratory restrictions, which decides scope (c).
 - The Canada.ca terms page changes.
 
-## Appendix A — email draft (owner sends; non-blocking)
+## Appendix A — outreach status
 
-Send to `nmlwastewater@phac-aspc.gc.ca`. One email, three numbered questions, no attachments. The
-Canada.ca Content Style Guide treats plain language as a requirement of the Directive on the
-Management of Communications, so the draft is short and direct on purpose.
+An email was sent to `nmlwastewater@phac-aspc.gc.ca` on **2026-12-27**, asking three questions:
 
-```text
-Subject: Licence question about the NWMP wastewater CSV files
+1. whether OGL-Canada v2.0 applies to the two current CSV URLs;
+2. whether partner laboratories restrict reuse of the values they contribute;
+3. whether the raw CSV files may be redistributed.
 
-Hello,
-
-I maintain drainlog-ca, an independent, non-commercial open-source project that archives
-the National Wastewater Monitoring of Pathogens CSV files and publishes a data-quality
-report about observed changes between versions.
-
-I would like to confirm the terms that apply to two files:
-https://health-infobase.canada.ca/src/data/wastewater/wastewater_aggregate.csv
-https://health-infobase.canada.ca/src/data/wastewater/wastewater_trend.csv
-
-1. Does the Open Government Licence - Canada v2.0 apply to these two files? The Open
-   Government Portal record I found (COVID-19 Wastewater, 557423f9-8d0e-4904-8b5e-
-   3d5ebe2a842e) lists only the older /src/data/covidLive/wastewater/ files.
-
-2. Do any partner laboratories place restrictions on reusing the values they contribute?
-
-3. May we redistribute the CSV files themselves, or should we limit publication to
-   derived summaries?
-
-If this is not the right team, could you point me to who owns the data files?
-
-Thank you for your time.
-
-Serhii Zamrii
-https://github.com/SergioDreamer/drainlog-ca
-```
-
-Do not send until the owner has read it. A reply is useful but not required for scopes (a) and (b).
+**No reply had been received as of 2026-12-28.** Scopes (a) and (b) do not depend on the answer.
+A reply would settle scope (c) and the two "not identified" rows in section 2. When one arrives,
+record its date here and quote the wording that matters rather than paraphrasing it.
 
 ## Appendix B — open items
 

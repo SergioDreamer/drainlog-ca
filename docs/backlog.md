@@ -3,9 +3,10 @@
 - French-language quality report (TBD): decide after prospect feedback (no one to verify translation yet).
 - Rename to `wastewater-watchdog-ca` if prospects dislike `drainlog-ca`.
 - Rename local folder `CWFRM` to match the repo name (optional).
-- Add `DATA_LICENSE.md` before publishing data or reports; exclude PHAC snapshots/data from the code licence and record terms, attribution, source URL and capture timestamps.
-- Email `nmlwastewater@phac-aspc.gc.ca` to ask whether current `/src/data/wastewater/` CSVs are covered by OGL-Canada v2.0 like the older COVID-19 wastewater files; treat this as non-blocking clarification.
+- Add a root `LICENSE` with the code licence and connect it to `DATA_LICENSE.md` in both directions; `DATA_LICENSE.md` currently refers to "the repository's code licence (to be added in `LICENSE`)", and until it exists all rights are reserved by default.
+- Await a reply to the email sent to `nmlwastewater@phac-aspc.gc.ca` on 2026-12-27 (OGL coverage of the current `/src/data/wastewater/` CSVs, partner-laboratory restrictions, whether the raw files may be redistributed); none as of 2026-12-28. Non-blocking: scopes (a) and (b) do not wait for it, but a reply decides scope (c).
 - Confirm how third-party partner-laboratory rights apply to reuse of PHAC wastewater data.
+- Match PHAC's technical-notes Bulletins table (official correction notices, e.g. the 2026-02-27 RSV quantification correction) against observed changes, so a change confirmed by PHAC can be labelled a correction instead of "cause unknown". Needs T2 first.
 - Investigate why GitHub Actions shows no scheduled attempts or runs for the fixed stopgap workflow.
 - Trend key research (potential, not scheduled): test whether `(Location, measureid, weekStart)` is unique in files that carry `weekStart`, whether duplicate rows are distinct groupings, and whether `min`/`max` and `t_low`/`t_high` are comparable; only then could trend get version models.
 - Learning/portfolio guides: one living document per technology under `docs/guides/<tech>.md` (started with `docs/guides/dbt.md`, lowercase slug, no numeric prefix); each new one is proposed with a justification and approved by the owner before it is created, then extended as the project grows.
