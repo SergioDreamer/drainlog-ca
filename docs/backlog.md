@@ -3,7 +3,6 @@
 - French-language quality report (TBD): decide after prospect feedback (no one to verify translation yet).
 - Rename to `wastewater-watchdog-ca` if prospects dislike `drainlog-ca`.
 - Rename local folder `CWFRM` to match the repo name (optional).
-- Add a root `LICENSE` with the code licence and connect it to `DATA_LICENSE.md` in both directions; `DATA_LICENSE.md` currently refers to "the repository's code licence (to be added in `LICENSE`)", and until it exists all rights are reserved by default.
 - Await a reply to the email sent to `nmlwastewater@phac-aspc.gc.ca` on 2026-12-27 (OGL coverage of the current `/src/data/wastewater/` CSVs, partner-laboratory restrictions, whether the raw files may be redistributed); none as of 2026-12-28. Non-blocking: scopes (a) and (b) do not wait for it, but a reply decides scope (c).
 - Confirm how third-party partner-laboratory rights apply to reuse of PHAC wastewater data.
 - Match PHAC's technical-notes Bulletins table (official correction notices, e.g. the 2026-02-27 RSV quantification correction) against observed changes, so a change confirmed by PHAC can be labelled a correction instead of "cause unknown". Needs T2 first.

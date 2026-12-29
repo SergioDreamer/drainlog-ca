@@ -137,8 +137,8 @@ record its date here and quote the wording that matters rather than paraphrasing
 
 ## Appendix B — open items
 
-- No root `LICENSE` exists yet, so `DATA_LICENSE.md` refers to "the repository's code licence (to be
-  added in `LICENSE`)". Tracked in `docs/backlog.md`.
+- The code licence is the Apache License 2.0 in the root `LICENSE` (added 2026-12-29); `DATA_LICENSE.md`
+  names it and links to it.
 - Scope (c) stays held until PHAC replies or the owner decides otherwise.
 - This review covers the aggregate and trend CSVs only. The Rt modelling CSV (V3) and the COVID
   variants CSV (out of scope) are not assessed here.

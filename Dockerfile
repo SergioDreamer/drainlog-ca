@@ -6,6 +6,7 @@ ENV DBT_PROFILES_DIR=/app/dbt DBT_TARGET_PATH=/tmp/dbt/target DBT_LOG_PATH=/tmp/
 RUN pip install --no-cache-dir uv==0.13.6
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
+COPY LICENSE ./
 COPY src ./src
 COPY dbt ./dbt
 RUN chmod -R a+rX /app/dbt

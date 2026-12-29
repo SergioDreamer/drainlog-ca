@@ -3,6 +3,7 @@ name = "drainlog"
 version = "0.1.0"
 description = "Snapshot, profile and load PHAC wastewater CSVs to detect observed changes and stale data."
 requires-python = ">=3.13,<3.15"
+license = "Apache-2.0"
 dependencies = [
     "httpx==0.29.0",
     "typer==0.29.3",

@@ -11,16 +11,15 @@ date each source was checked.
 
 | What | Terms |
 |---|---|
-| The source code in this repository | The code licence in [`LICENSE`](LICENSE) |
+| The source code in this repository | The [Apache License 2.0](LICENSE) |
 | PHAC wastewater data, and anything derived from it | **Not** covered by the code licence. Governed by the Government of Canada Terms and Conditions, for non-commercial use only |
 | Reports published by this project | Contain material reproduced from PHAC under those terms; see section 5 |
 
 ## 2. Code licence
 
-The code in this repository is licensed under the licence in [`LICENSE`](LICENSE).
-
-Until `LICENSE` exists, no licence is granted for the code and all rights are reserved by default.
-That is the normal position under copyright law, not a restriction we are choosing.
+The code in this repository is licensed under the [Apache License 2.0](LICENSE), copyright 2026
+Serhii Zamrii. The licence text is the Apache Software Foundation's, with the appendix copyright line
+filled in.
 
 ## 3. PHAC data is not covered by the code licence
 

@@ -45,4 +45,6 @@ drainlog profile FILE...
 
 The store holds the raw files and the fetch log; the PostgreSQL `raw` schema (`snapshots`, `captures`, `aggregate_rows`, `trend_rows`) can be rebuilt from it. In containers, join the `drainlog_default` network and use host `postgres`.
 
-PHAC data and snapshots are not part of this repository and are not covered by the code licence.
+The code in this repository is licensed under the [Apache License 2.0](LICENSE). PHAC data and
+snapshots are not part of this repository and are not covered by the code licence; their terms are in
+[DATA_LICENSE.md](DATA_LICENSE.md).
