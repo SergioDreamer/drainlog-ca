@@ -10,7 +10,8 @@
   URLs. Drainlog relies on the Canada.ca terms instead, for non-commercial reproduction only.
 - Publication scope: counts and selected old/new values are in scope; raw-file redistribution is
   held pending a reply from PHAC. The licence question was emailed to
-  `nmlwastewater@phac-aspc.gc.ca` on 2026-12-27; no reply as of 2026-12-28.
+  `nmlwastewater@phac-aspc.gc.ca` on 2026-12-27. PHAC replied on 2026-12-29 that it was
+  referred to its IP team, with a turnaround of eight weeks or more.
 - `DATA_LICENSE.md`: separates the code licence from PHAC data, quotes the terms relied on, states
   the pass-through obligation on reusers, and lists the three open questions. Contains no PHAC data.
 - `LICENSE`: Apache License 2.0, verbatim except the appendix copyright line (`Copyright 2026 Serhii

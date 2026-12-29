@@ -131,9 +131,24 @@ An email was sent to `nmlwastewater@phac-aspc.gc.ca` on **2026-12-27**, asking t
 2. whether partner laboratories restrict reuse of the values they contribute;
 3. whether the raw CSV files may be redistributed.
 
-**No reply had been received as of 2026-12-28.** Scopes (a) and (b) do not depend on the answer.
-A reply would settle scope (c) and the two "not identified" rows in section 2. When one arrives,
-record its date here and quote the wording that matters rather than paraphrasing it.
+**Reply received 2026-12-29** from `NMLWastewater.NMLWastewater@hc-sc.gc.ca`, marked
+"Unclassified / Non classifié":
+
+> You request was referred to our IP team. A word of caution, the turnaround on these requests can
+> take several weeks (8+).
+
+The reply answers none of the three questions. It confirms receipt and routes the request to the
+PHAC intellectual property team, with an expectation of eight weeks or more, so no substantive
+answer should be expected before **2027-02-23**.
+
+Consequences:
+
+- Scopes (a) and (b) do not depend on the answer and are unaffected.
+- Scope (c) stays held; it cannot be settled before the IP team replies.
+- The two "not identified" rows in section 2 stand unchanged. A referral is not a designation.
+
+When a substantive reply arrives, record its date here and quote the wording that matters rather
+than paraphrasing it.
 
 ## Appendix B — open items
 

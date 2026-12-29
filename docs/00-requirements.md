@@ -40,13 +40,13 @@ The 13 aggregate and 18 trend Wayback captures are the immediate historical test
 
 ## 5. Data terms and publishing gate
 Canada.ca terms allow NON-COMMERCIAL reproduction "unless otherwise specified" if we (a) exercise due diligence on accuracy, (b) state full title and author, (c) state our copy reproduces the version at [original URL]. https://www.canada.ca/en/transparency/terms.html
-Exact OGL-Canada v2.0 coverage for the current `/src/data/wastewater/` CSVs is **UNVERIFIED**. The Open Government Portal record identified during source research lists older `covidLive` URLs, not the current files. Partner-laboratory third-party rights remain an open consideration.
+No OGL-Canada v2.0 designation was **identified** for the current `/src/data/wastewater/` CSVs, and no Open Government Portal record or resource lists either filename; the only PHAC wastewater record lists older `covidLive` URLs. Whether OGL applies without an explicit designation is unresolved. Partner-laboratory third-party rights remain an open consideration. The evidence is in [g1-licence-review.md](g1-licence-review.md).
 
-Engineering may proceed before licence and outreach work is complete, but **no raw data or derived report is published before G1**. Every published output carries the required attribution and source link. Commercial use needs written PHAC permission. Emailing PHAC to clarify OGL coverage is a non-blocking backlog task.
+Engineering may proceed before licence and outreach work is complete, but **no raw data or derived report is published before G1**. Every published output carries the required attribution and source link. Commercial use needs written PHAC permission. The licence question was emailed to PHAC on 2026-12-27 with no reply as of 2026-12-29; the agreed publication scopes are (a) counts and (b) selected old/new values, and scope (c) raw files waits for that reply.
 
 Structural compliance rules:
-1. Keep raw PHAC CSVs and saved snapshots out of the MIT/Apache-licensed public code repository.
-2. Before data is published, add `DATA_LICENSE.md` that excludes PHAC data and snapshots from the code licence and records the Government of Canada non-commercial terms, source URL, PHAC attribution, exact capture timestamps and known licence uncertainty.
+1. Keep raw PHAC CSVs and saved snapshots out of the Apache-2.0-licensed public code repository.
+2. `DATA_LICENSE.md` excludes PHAC data and snapshots from the code licence and records the Government of Canada non-commercial terms, source URLs, PHAC attribution, the capture-time rule and the known licence uncertainty.
 3. Record an evidence-backed distinction between the code licence and the licence or terms governing PHAC data.
 
 ## 6. Storage
