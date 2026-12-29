@@ -24,7 +24,7 @@ Working dashboard: https://health-infobase.canada.ca/wastewater/
 Optional V3: Rt modelling CSV. Out of scope: COVID variants CSV.
 Known: no vintage archive (we snapshot ourselves); PHAC pages show inconsistent "last updated" metadata.
 Licence: Canada.ca terms permit NON-COMMERCIAL reproduction "unless otherwise specified" if we (a) exercise due diligence on accuracy, (b) state the full title and author, (c) state that our copy reproduces the version at [original URL]. https://www.canada.ca/en/transparency/terms.html
-No OGL-Canada v2.0 designation was identified for the current CSV URLs; the located Open Government Portal record lists older `covidLive` URLs, so whether OGL applies without an explicit designation is unresolved. Partner-laboratory rights remain an open consideration. Engineering may continue, but no raw data or derived report is published before G1. Every published output must carry the attribution notice. Commercial use is out of scope without written PHAC permission.
+No OGL-Canada v2.0 designation was identified for the current CSV URLs; the located Open Government Portal record lists older `covidLive` URLs, so whether OGL applies without an explicit designation is unresolved. Partner-laboratory rights remain an open consideration. G1 was approved on 2026-12-29 for publication scopes (a) counts and (b) selected old/new values; scope (c) raw-file redistribution is held pending the PHAC IP reply. Every published output must carry the attribution notice. Prospect outreach remains pending; make no adoption or demand claim. Commercial use is out of scope without written PHAC permission.
 Keep raw PHAC data and snapshots outside the public code licence (Apache-2.0, see `LICENSE`). `DATA_LICENSE.md` records the non-commercial terms, attribution, source URLs, the capture-time rule and the licence uncertainty, and every published report carries the attribution block with its own capture times. The licence question was emailed to `nmlwastewater@phac-aspc.gc.ca` on 2026-12-27; no reply as of 2026-12-29.
 UNVERIFIED (resolve in V0 or G1): earliest weekstart, current columns, live freshness, retired-site persistence, whether OGL applies to the current CSV URLs without an explicit designation, and partner-laboratory third-party rights.
 
@@ -49,7 +49,7 @@ V3 (stretch, gated): Rt source, Go exporter.
 Time box: if a deliverable exceeds ~10 hours over plan, stop and propose a scope deferral that preserves the end-to-end slice and quality.
 
 ## 6. Gates (stop for "APPROVED: Gx")
-G0 requirements; G1 data terms/source check and time-boxed prospect outreach (before publishing data or reports); G2 design; G3 plan; G4 any cloud spend / terraform apply / public data release; G5 deliverable review. Engineering is not frozen while G1 outreach awaits replies.
+G0 requirements; G1 data terms/source check and time-boxed prospect outreach (data terms approved 2026-12-29 for scopes a and b; scope c held; outreach pending); G2 design; G3 plan; G4 any cloud spend / terraform apply / public data release; G5 deliverable review. Engineering is not frozen while G1 outreach awaits replies.
 
 ## 7. Packages (one task each, or narrower)
 1 Requirements -> docs/00-requirements.md (ask questions first; stop at G0).

@@ -1,4 +1,4 @@
-# Raw/derived data never lives in this repo (licence not yet verified at G1; size)
+# Raw PHAC data is excluded from the code licence and never committed; local report drafts stay out too
 _local/
 data/
 *.csv
@@ -27,3 +27,6 @@ dbt/.user.yml
 
 # Patches
 *.patch
+
+# Generated reports: local drafts are never committed; published reports may be
+reports/local/

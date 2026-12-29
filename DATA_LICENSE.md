@@ -63,6 +63,9 @@ Published outputs are limited to two scopes:
 **Raw data files are not redistributed.** Snapshots stay in a private store. If that changes, this
 file will be updated first.
 
+G1 was approved on 2026-12-29 for scopes (a) and (b); scope (c) remains held pending PHAC's IP
+reply. Prospect outreach remains pending, so this file makes no claim of adoption or demand.
+
 Every published report carries an attribution block naming the complete title, the author, the
 original URLs, and the exact captures used. That block is generated from the capture manifest, so it
 cannot drift from the data it describes.

@@ -12,6 +12,8 @@
   held pending a reply from PHAC. The licence question was emailed to
   `nmlwastewater@phac-aspc.gc.ca` on 2026-12-27. PHAC replied on 2026-12-29 that it was
   referred to its IP team, with a turnaround of eight weeks or more.
+- G1 approved 2026-12-29 for report scopes (a) and (b); raw-file redistribution (c) remains held
+  and prospect outreach is pending. Reports may now be published with the attribution block.
 - `DATA_LICENSE.md`: separates the code licence from PHAC data, quotes the terms relied on, states
   the pass-through obligation on reusers, and lists the three open questions. Contains no PHAC data.
 - `LICENSE`: Apache License 2.0, verbatim except the appendix copyright line (`Copyright 2026 Serhii
