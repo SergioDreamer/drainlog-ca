@@ -1,5 +1,23 @@
 # Changelog
 
+## V1 (Markdown report), 2026-12
+
+- `drainlog report` writes a deterministic Markdown data-quality report from the dbt marts. The
+  as-of date defaults to the UTC date of the latest capture and names the file; two runs against
+  the same database and date are byte-identical. `drainlog captures` prints the capture manifest
+  in an aligned table (aggregate version number, trend `yes`/`no`).
+- Report sections: attribution block, freshness, latest-pair counts and a location × measure
+  matrix, the 50 largest main-tier changes, all-pairs disappeared keys and gaps (up to 50 each),
+  note-tier counts, and method and limits. No causes, health advice or virus-level interpretation.
+- `tests/test_report.py`: 7 synthetic tests, including a golden file, empty and single-version
+  databases, a non-UTC as-of boundary, a byte-identical CLI rerun and a missing-marts error.
+- First published report: `reports/report-2026-12-29.md`, under G1 scopes (a) and (b). Local
+  compose data: 16 aggregate pairs, 680 revised keys in the latest pair (747 changed fields: 113
+  main, 634 note, 0 noise), 1,323 missing events / 1,318 distinct keys, 92 gaps. The trend total is
+  21 snapshots / 20 pairs, one fewer than the 21 pairs in the task note; the 125 captures include
+  the 33-capture T1 set already in the compose database. No data was dropped. `make lint test`: 53
+  passed, 2 skipped; `make dbt`: PASS=85.
+
 ## V1 (data and code licences), 2026-12
 
 - `docs/g1-licence-review.md`: 26-row evidence table covering the Canada.ca Terms and Conditions,

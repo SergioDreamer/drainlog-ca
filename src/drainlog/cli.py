@@ -2,8 +2,9 @@
 
 import json
 from collections import Counter
+from datetime import date
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import typer
 
@@ -12,7 +13,8 @@ from drainlog.profile import profile_file
 from drainlog.schema import MalformedFile
 
 app = typer.Typer(
-    help="Collect, profile and load PHAC wastewater CSV snapshots.", no_args_is_help=True
+    help="Collect, profile, load and report on PHAC wastewater CSV snapshots.",
+    no_args_is_help=True,
 )
 
 
@@ -91,6 +93,52 @@ def load(
 
     with psycopg.connect(db, autocommit=True) as conn:
         typer.echo(json.dumps(load_store(conn, LocalStore(store))))
+
+
+@app.command()
+def report(
+    db: Annotated[str, typer.Option("--db", envvar="DRAINLOG_DB_URL", help="PostgreSQL URL.")],
+    as_of: Annotated[
+        date | None,
+        typer.Option(
+            "--as-of",
+            help="As-of date (YYYY-MM-DD, UTC); default is the latest capture date.",
+        ),
+    ] = None,
+    out: Annotated[Path, typer.Option("--out", help="Output directory.")] = Path("reports/local"),
+) -> None:
+    """Write the Markdown data-quality report for one as-of date."""
+    import psycopg
+
+    from drainlog.report import ReportError, write_report
+
+    try:
+        path = write_report(db, as_of, out)
+    except (ReportError, psycopg.Error, OSError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(str(path))
+
+
+@app.command()
+def captures(
+    db: Annotated[str, typer.Option("--db", envvar="DRAINLOG_DB_URL", help="PostgreSQL URL.")],
+    dataset: Annotated[
+        Literal["aggregate", "trend"] | None,
+        typer.Option("--dataset", help="Limit to one dataset."),
+    ] = None,
+) -> None:
+    """List captures, their source and whether each started a new version."""
+    import psycopg
+
+    from drainlog.report import ReportError, captures_report
+
+    try:
+        text = captures_report(db, dataset)
+    except (ReportError, psycopg.Error) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(text)
 
 
 @app.command()

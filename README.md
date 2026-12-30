@@ -40,10 +40,29 @@ drainlog fetch --store STORE                 # download both CSVs
 drainlog import-wayback DIR --store STORE    # DIR/{aggregate,trend}/YYYYMMDDHHMMSS.csv
 drainlog import-index INDEX --base DIR --store STORE   # JSON lines: path, dataset, source, captured_at, note
 drainlog load --store STORE --db URL         # or DRAINLOG_DB_URL
+drainlog report --db URL [--as-of YYYY-MM-DD] [--out DIR]   # DIR/report-<as-of>.md
+drainlog captures --db URL [--dataset aggregate|trend]      # capture listing
 drainlog profile FILE...
 ```
 
 The store holds the raw files and the fetch log; the PostgreSQL `raw` schema (`snapshots`, `captures`, `aggregate_rows`, `trend_rows`) can be rebuilt from it. In containers, join the `drainlog_default` network and use host `postgres`.
+
+## Report
+
+`drainlog report` writes a deterministic Markdown data-quality report from the dbt marts. The
+file name uses the data as-of date, not the wall-clock date: `--as-of` defaults to the UTC date
+of the latest capture, and only captures before the end of that day are used. Two runs against
+the same database and date produce identical bytes. The default output directory is
+`reports/local/`, which is gitignored; pass `--out reports` to write a publishable report.
+
+The detailed findings compare the latest aggregate version pair. Disappeared-key and gap counts
+cover all pairs, and the note-tier table covers the latest pair. Trend stays staging only. The
+report publishes counts and selected old/new values under G1 scopes (a) and (b), carries the
+attribution block, and does not reproduce raw files or full rows. `drainlog captures` prints the
+capture manifest in a fixed-width table: aggregate captures show their version number, trend
+captures show `yes` or `no` for whether the capture started a new version.
+
+The first published report is [reports/report-2026-12-29.md](reports/report-2026-12-29.md).
 
 The code in this repository is licensed under the [Apache License 2.0](LICENSE). PHAC data and
 snapshots are not part of this repository and are not covered by the code licence; their terms are in

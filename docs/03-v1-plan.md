@@ -6,7 +6,9 @@ Longer than two pages on purpose: it is the full specification for dbt and orche
 - One task at a time. Before writing code: restate the task, list the files you will touch, ask open questions, wait for "GO".
 - Touch only the task's listed files (plus its tests, `CHANGELOG.md`, `docs/STATE.md`). Anything else: ask. New ideas: one line in `docs/backlog.md`.
 - Never guess versions, URLs, licence terms or data fields. Verify with a link or say "unverified". If a pinned package will not install, stop.
-- No secrets, no PHAC data or derived reports in git, no cloud resources. The owner makes all commits.
+- No secrets, no raw PHAC data or snapshots in git, no cloud resources. Derived reports are allowed
+  only under the G1 scopes (a) counts and (b) selected old/new values, with the attribution block;
+  raw-file redistribution (c) stays out. The owner makes all commits.
 - Done = `make lint test` passes, docs updated, and a report of commands run, results, and what was not verified.
 
 ## Decisions (owner, 2026-12-22)
@@ -33,12 +35,23 @@ Ask first: the exact `dbt-postgres` version compatible with `dbt-core==1.12.8` a
 - Accept (local real data, Wayback + seed only): 13 pairs; 213,050 revised keys; 1,323 missing keys; `w_avg` changes: 143,305 noise, 29,703 main. Extend `make test-integration`. If a number differs, report it; do not tune the rules or the expected value.
 
 ## T2. Markdown report
-Files: `src/drainlog/report.py`, `src/drainlog/cli.py`, `tests/`, `.gitignore`, `README.md`.
+Files: `src/drainlog/report.py`, `src/drainlog/cli.py`, `tests/`, `reports/`, `.gitignore`,
+`README.md`, `docs/STATE.md`, `CHANGELOG.md`.
 Ask first: the exact PHAC dataset title and author for attribution (from the PHAC page or T5); do not invent them.
 - `drainlog report --db URL --as-of YYYY-MM-DD --out DIR` writes `DIR/report-<as-of>.md`, using only captures up to the end of that UTC day. Same database and date give identical bytes (stable sorting, no current time, fixed number format). Default output `reports/local/`, gitignored.
 - Sections: title and as-of; attribution (title, author, source URL, statement that this reproduces the version at that URL, compared capture times); freshness (days since new content was first seen, stale if > 10, age of newest `weekstart`, note that this depends on how often we capture); main findings for the latest version pair (counts by virus and location, then the 50 largest with old and new values); disappeared keys and gaps (counts, up to 50 listed); note-tier counts; method and limits (observed changes, not confirmed corrections; noise excluded; cause unknown).
 - No virus-level interpretation, health advice or causes.
 - Accept: golden-file test on synthetic data; two runs identical; empty database and single-version cases produce a clear message.
+- **Amended at implementation (owner decisions Q1–Q7, 2026-12-29).** The as-of date defaults to
+  the UTC date of the latest capture and names the file; there is no wall-clock timestamp. Each
+  table shows up to 50 rows. Main findings add a location × measure matrix of distinct revised
+  keys with at least one main- or note-tier change (noise-only keys excluded). The latest-pair
+  section reports changed keys and fields by tier; disappeared keys and gaps cover all pairs,
+  newest pair first. `drainlog captures` prints an aligned capture listing (aggregate version
+  number, trend `yes`/`no`). Freshness shows the newest `weekstart` with its age and the age of
+  the week's end. The first published report is `reports/report-2026-12-29.md`; the golden file is
+  `tests/golden/report-synthetic.md`. No new dbt model and no change to the pinned real-data
+  numbers in T1.
 
 ## T3. Airflow in Docker Compose
 Files: `airflow/`, `docker-compose.airflow.yml`, `Makefile`, `tests/`, `README.md`.
