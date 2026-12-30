@@ -1,5 +1,13 @@
 # Changelog
 
+## V1 (scheduled collector, finding only), 2026-12
+
+- Stopgap schedule checked through the GitHub API (recorded in `docs/STATE.md`): the workflow is
+  active; 44 of 73 six-hour slots ran between 2026-12-11 and 2026-12-29, starting up to 5.92 hours
+  late (median 3.58, each run counted against the latest slot before it), which matches GitHub's
+  documented delays and drops for scheduled runs. The run of 2026-12-29 20:00 UTC failed on PHAC
+  timeouts. T7 itself is not started: its files and acceptance are agreed first.
+
 ## V1 (CI and image), 2026-12
 
 - `.github/workflows/ci.yml`: a `dag-test` job runs `make airflow-test`; a `publish-image` job runs
