@@ -1,5 +1,36 @@
 # Changelog
 
+## V1 (Airflow in Docker Compose), 2026-12
+
+- `airflow/dags/drainlog_daily.py`: DAG `drainlog_daily`, `17 7 * * *` UTC, `catchup=False`, one
+  active run, `fetch → load → dbt build → report`, two retries five minutes apart. Each step is a
+  container of the project image started with `DockerOperator`; the image is a run parameter.
+- A run for an earlier UTC day (a backfill, or a logical date before the start day) skips `fetch`
+  and reports with `--as-of` set to that day. `load`, `dbt build` and `report` share the one-slot
+  pool `drainlog_db`, because a backfill starts several runs at once and two `dbt build` steps on
+  one database fail.
+- `docker-compose.airflow.yml`: Airflow 3.4.1 with LocalExecutor (API server, scheduler, DAG
+  processor), metadata in a separate `airflow` database on the same PostgreSQL 18, web interface
+  on 127.0.0.1:8080, store and reports in named volumes. Development only: the scheduler mounts
+  the Docker socket and the passwords are marked throwaway values.
+- `make airflow-up`, `airflow-down`, `airflow-test`, `airflow-seed`, `airflow-reports`.
+  `tests/test_dag.py` (13 tests: import, schedule, order, retries, pool, the past-run rule) runs
+  inside the Airflow image and is skipped by `make test`.
+- Local acceptance, 2026-12-30 UTC, Docker Desktop on macOS. Before the pool was added: a manual
+  run with a live download succeeded and added two captures (125 to 127); the scheduled run for the
+  29 December slot wrote a `report-2026-12-29.md` byte-identical to the published one, after its
+  `load` failed once because two source files in the locally built image could not be read by its
+  non-root user; a two-date backfill failed one `dbt build`, which passed on retry. With the pool:
+  a backfill for 19 to 21 December ran three runs side by side, every step succeeding on the first
+  try; a manual run for a past date with an image tag that did not exist failed in `load`, and the
+  retry five minutes later succeeded once the tag existed. Later on 2026-12-30 the owner unpaused
+  the DAG and triggered a run from the web interface: the scheduled run for that day's 07:17 slot
+  (started 16:40 UTC) and the manual run (16:46 UTC) both downloaded live and succeeded, every step
+  on its first try (captures 127 to 131). Not verified: the schedule firing at 07:17 by itself
+  (both scheduled runs so far started when the DAG was unpaused), and a Linux host, where the
+  Docker socket group differs (`DOCKER_GID`). `make lint test`: 53 passed, 15 skipped; `make
+  airflow-test`: 13 passed; `make test-integration`: 2 passed.
+
 ## V1 (Markdown report), 2026-12
 
 - `drainlog report` writes a deterministic Markdown data-quality report from the dbt marts. The

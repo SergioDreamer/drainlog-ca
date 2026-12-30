@@ -1,0 +1,147 @@
+# Airflow 3.4.1 for local development. Use together with docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.airflow.yml up -d   (or `make airflow-up`)
+#
+# Derived from the official quick-start file,
+# https://airflow.apache.org/docs/apache-airflow/3.4.1/docker-compose.yaml, with these differences:
+#   - LocalExecutor: tasks run inside the scheduler container, so there is no Redis, Celery
+#     worker, Flower or triggerer.
+#   - Airflow's metadata lives in its own `airflow` database, owned by its own role, on the
+#     project's PostgreSQL 18 server.
+#   - The web interface is bound to 127.0.0.1 only.
+#   - The scheduler mounts the Docker socket so that tasks can start the project image.
+#
+# SECURITY: whoever controls the Docker socket controls the Docker host. This file is for a
+# developer machine only. Every credential below is a throwaway development value, not a secret.
+
+x-airflow-common: &airflow-common
+  image: ${AIRFLOW_IMAGE:-apache/airflow:3.4.1}
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:airflow-dev@postgres:5432/airflow
+    AIRFLOW__CORE__FERNET_KEY: ""
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    AIRFLOW__API_AUTH__JWT_SECRET: drainlog-dev-jwt
+    AIRFLOW__API_AUTH__JWT_ISSUER: airflow
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    # Read by airflow/dags/drainlog_daily.py.
+    DRAINLOG_IMAGE: ${DRAINLOG_IMAGE:-drainlog:dev}
+    DRAINLOG_NETWORK: drainlog_default
+    DRAINLOG_STORE_VOLUME: drainlog_store
+    DRAINLOG_REPORTS_VOLUME: drainlog_reports
+    DRAINLOG_DB_URL: postgresql://drainlog:drainlog-dev@postgres:5432/drainlog
+    DRAINLOG_RETRY_DELAY_SECONDS: ${DRAINLOG_RETRY_DELAY_SECONDS:-300}
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags:ro
+    - airflow-logs:/opt/airflow/logs
+  user: "50000:0"
+  depends_on: &airflow-depends-on
+    postgres:
+      condition: service_healthy
+    airflow-init:
+      condition: service_completed_successfully
+
+services:
+  # One-shot: create the `airflow` role and database if they do not exist yet. The PostgreSQL
+  # data volume may already be initialised, so this cannot be an init script of the server.
+  airflow-db:
+    image: postgres:18.7
+    environment:
+      PGHOST: postgres
+      PGUSER: drainlog
+      PGPASSWORD: drainlog-dev
+      PGDATABASE: drainlog
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        psql -v ON_ERROR_STOP=1 <<'SQL'
+        SELECT 'CREATE ROLE airflow LOGIN PASSWORD ''airflow-dev'''
+         WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'airflow') \gexec
+        SELECT 'CREATE DATABASE airflow OWNER airflow'
+         WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'airflow') \gexec
+        SQL
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # One-shot: the project image runs as the unprivileged user `drainlog`, and a new named
+  # volume belongs to root. Hand both volumes to that user once.
+  drainlog-volumes:
+    image: ${DRAINLOG_IMAGE:-drainlog:dev}
+    user: "0:0"
+    entrypoint: ["sh", "-c", "chown -R drainlog: /store /reports"]
+    volumes:
+      - store:/store
+      - reports:/reports
+    restart: "no"
+
+  # One-shot: migrate the metadata database, create the development login airflow / airflow,
+  # and create the one-slot pool that keeps database steps of different runs apart.
+  airflow-init:
+    <<: *airflow-common
+    command:
+      - bash
+      - -c
+      - airflow pools set drainlog_db 1 "one database step at a time"
+    environment:
+      <<: *airflow-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: airflow
+      _AIRFLOW_WWW_USER_PASSWORD: airflow
+    depends_on:
+      airflow-db:
+        condition: service_completed_successfully
+      drainlog-volumes:
+        condition: service_completed_successfully
+    restart: "no"
+
+  airflow-apiserver:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - airflow-logs:/opt/airflow/logs
+      - /var/run/docker.sock:/var/run/docker.sock
+    # The socket's group differs between hosts: 0 on Docker Desktop, the `docker` group's id
+    # on Linux (`DOCKER_GID=$(getent group docker | cut -d: -f3)`).
+    group_add:
+      - "${DOCKER_GID:-0}"
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type SchedulerJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: dag-processor
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  airflow-logs:
+  # Raw snapshots and the fetch log written by `fetch`, read by `load`.
+  store:
+  # Reports written by the `report` step.
+  reports:

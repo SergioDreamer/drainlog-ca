@@ -64,6 +64,39 @@ captures show `yes` or `no` for whether the capture started a new version.
 
 The first published report is [reports/report-2026-12-29.md](reports/report-2026-12-29.md).
 
+## Daily run (Airflow)
+
+`airflow/dags/drainlog_daily.py` runs `fetch → load → dbt build → report` every day at 07:17 UTC
+on Airflow 3.4.1 in Docker Compose. Each step is a short-lived container of the project image,
+started through the Docker socket; Airflow holds no project code. This setup is for local
+development only: the scheduler can start containers on the host and the logins are throwaway.
+
+```sh
+make airflow-up        # build the image, start PostgreSQL and Airflow
+make airflow-seed      # optional: copy data/store into the store volume, so backfills have history
+make airflow-test      # DAG import and shape tests, inside the Airflow image
+make airflow-reports   # copy the reports the DAG wrote into reports/local/
+make airflow-down      # stop; the named volumes are kept
+```
+
+The web interface is http://127.0.0.1:8080 (login `airflow` / `airflow`). The DAG starts paused;
+unpausing it starts one run for the most recent 07:17 slot.
+
+```sh
+AF="docker compose -f docker-compose.yml -f docker-compose.airflow.yml exec airflow-scheduler airflow"
+$AF dags unpause drainlog_daily
+$AF dags trigger drainlog_daily
+$AF backfill create --dag-id drainlog_daily --from-date 2026-12-19 --to-date 2026-12-22
+```
+
+A run for an earlier UTC day (a backfill, or a run whose logical date is before the day it
+starts) skips `fetch`, because history cannot be downloaded, and writes the report as of that
+day. `--to-date` is read as midnight, so the example creates runs for 19, 20 and 21 December.
+Steps that use the database share a one-slot pool, so the runs of a backfill take turns. A failed
+step is retried twice, five minutes apart. The store and the reports are named volumes
+(`drainlog_store`, `drainlog_reports`); Airflow's metadata is a separate `airflow` database on
+the same PostgreSQL server.
+
 The code in this repository is licensed under the [Apache License 2.0](LICENSE). PHAC data and
 snapshots are not part of this repository and are not covered by the code licence; their terms are in
 [DATA_LICENSE.md](DATA_LICENSE.md).
