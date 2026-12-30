@@ -4,12 +4,15 @@
 TEST_IMAGE ?= drainlog:test
 # The loopback-only dev database from docker-compose.yml.
 DB_URL = postgresql://drainlog:drainlog-dev@postgres:5432/drainlog
+REVISION ?= $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 # Airflow runs from the official image; the pin matches docker-compose.airflow.yml.
 AIRFLOW_IMAGE ?= apache/airflow:3.4.1
 AIRFLOW_COMPOSE = docker compose -f docker-compose.yml -f docker-compose.airflow.yml
 
+# REVISION is recorded as an image label; CI passes the commit it builds.
 build:
-	docker build --target runtime -t drainlog:dev .
+	docker build --target runtime \
+		--label org.opencontainers.image.revision=$(REVISION) -t drainlog:dev .
 
 lock:
 	uv lock

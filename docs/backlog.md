@@ -15,3 +15,5 @@
 - Coverage-shift caveat between weeks ("this value covers less of the population than the week before"): consider only if prospects ask.
 - Current-versus-historical level comparisons: not planned; this is virus-level interpretation, a stated non-goal.
 - V2.5 if setup deferral is triggered: Grafana first, then SeaweedFS; neither component is permanently cut.
+- Multi-architecture image (add linux/arm64): the CI image is linux/amd64 only; local Kubernetes on an Apple Silicon machine needs arm64 or a locally built image (V2).
+- `drainlog trace` (proposed V1 task after T6): follow one key through raw rows, versions and revisions to the report line; public examples use a synthetic key.

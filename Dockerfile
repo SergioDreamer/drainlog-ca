@@ -9,17 +9,23 @@ COPY pyproject.toml uv.lock README.md ./
 COPY LICENSE ./
 COPY src ./src
 COPY dbt ./dbt
-RUN chmod -R a+rX /app/dbt
+# The runtime user is not root: make the code readable whatever modes the build host had.
+RUN chmod -R a+rX /app/src /app/dbt
 
 # Test image: runtime deps plus pytest and ruff.
 FROM base AS test
 RUN uv sync --locked --python-preference only-system
 COPY tests ./tests
+# Only so that lint covers the DAG; Airflow itself is not installed in this image.
+COPY airflow ./airflow
 ENV PATH="/app/.venv/bin:$PATH"
 CMD ["pytest"]
 
 # Runtime image: no dev tools.
 FROM base AS runtime
+LABEL org.opencontainers.image.source="https://github.com/SergioDreamer/drainlog-ca" \
+      org.opencontainers.image.description="drainlog-ca: code only, no PHAC data" \
+      org.opencontainers.image.licenses="Apache-2.0"
 RUN uv sync --locked --no-dev --python-preference only-system
 ENV PATH="/app/.venv/bin:$PATH"
 RUN useradd --create-home drainlog

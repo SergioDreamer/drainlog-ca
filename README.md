@@ -14,6 +14,20 @@ make down
 make lock        # refresh uv.lock after editing pyproject.toml (needs uv)
 ```
 
+## Image
+
+CI builds the runtime image for every push to `main` and, after lint, tests and the DAG tests
+pass, pushes it to the GitHub container registry tagged with the commit. Pull requests never
+push. The image holds the code only: no PHAC data and no secrets (the one password in it is the
+throwaway development default in `dbt/profiles.yml`). The package is public, so no login is
+needed:
+
+```sh
+docker pull --platform linux/amd64 ghcr.io/sergiodreamer/drainlog-ca:<commit sha>
+```
+
+The image is built for linux/amd64 only.
+
 ## Models (dbt)
 
 `dbt/` builds the analytics layer on the immutable `raw` schema; it never writes to `raw`.

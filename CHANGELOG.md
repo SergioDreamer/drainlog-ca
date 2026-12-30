@@ -1,5 +1,23 @@
 # Changelog
 
+## V1 (CI and image), 2026-12
+
+- `.github/workflows/ci.yml`: a `dag-test` job runs `make airflow-test`; a `publish-image` job runs
+  only for a push to `main`, after `lint-and-test` and `dag-test`, and pushes
+  `ghcr.io/sergiodreamer/drainlog-ca:<commit sha>` with `GITHUB_TOKEN`. It is the only job with
+  `packages: write`; pull requests never reach it. `actions/checkout` is pinned to the commit of
+  v7.0.1 and keeps no credentials; the publish job also checks the repository name, and every job
+  has a time limit. The image is linux/amd64 only.
+- `Dockerfile`: image labels (source repository, licence, description); `make build` adds the
+  commit as the revision label. Source files are made readable for the non-root runtime user
+  whatever their mode on the build host. The test image includes `airflow/`, so `make lint` covers
+  the DAG.
+- The package is public by owner decision (2026-12-29); `docs/03-v1-plan.md` is updated. A new
+  package starts private and the owner sets it to public after the first push.
+- Local checks: actionlint 1.7.12 reports nothing; the runtime image has no `.csv` or `.jsonl`
+  file; a build with a mode-600 source file still runs as the non-root user. Not yet run: the
+  workflow on GitHub, the visibility change and a logged-out pull.
+
 ## V1 (Airflow in Docker Compose), 2026-12
 
 - `airflow/dags/drainlog_daily.py`: DAG `drainlog_daily`, `17 7 * * *` UTC, `catchup=False`, one

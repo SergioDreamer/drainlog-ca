@@ -11,13 +11,58 @@ permissions:
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Lint
         run: make lint
+      # Includes the dbt build and its acceptance cases on synthetic data (tests/test_dbt.py).
       - name: Test
         run: make test
       - name: Build runtime image
         run: make build
       - name: Smoke test image
         run: docker run --rm drainlog:dev --help
+
+  dag-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: DAG tests in the Airflow image
+        run: make airflow-test
+
+  # Runs only for a push to main of this repository, after the tests. Pull requests and forks
+  # never reach this job, and it is the only job whose token may write packages.
+  publish-image:
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'SergioDreamer/drainlog-ca'
+    needs: [lint-and-test, dag-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/sergiodreamer/drainlog-ca
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build runtime image
+        run: make build REVISION="$GITHUB_SHA"
+      - name: Smoke test image
+        run: docker run --rm drainlog:dev --help
+      - name: Log in to GHCR
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push the image tagged with the commit
+        run: |
+          docker tag drainlog:dev "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:$GITHUB_SHA"

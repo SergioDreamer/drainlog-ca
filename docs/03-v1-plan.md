@@ -12,7 +12,10 @@ Longer than two pages on purpose: it is the full specification for dbt and orche
 - Done = `make lint test` passes, docs updated, and a report of commands run, results, and what was not verified.
 
 ## Decisions (owner, 2026-12-22)
-Stale = no new file content for more than 10 days (also show the age of the newest week). Airflow runs in Docker Compose (Kubernetes is V2). Report is Markdown first, HTML later. Image stays private. Scheduled collector is the last task. Tiers and cut-offs: design section 2.
+Stale = no new file content for more than 10 days (also show the age of the newest week). Airflow runs in Docker Compose (Kubernetes is V2). Report is Markdown first, HTML later. Image stays private (changed 2026-12-29, below). Scheduled collector is the last task. Tiers and cut-offs: design section 2.
+
+## Decisions (owner, 2026-12-29)
+The image is public. It holds only code that is already public in this repository, and the requirements (section 7) and the design (section 4) ask for public visibility checked from a logged-out machine. A public package cannot be made private again. T3, T4, T6 and T7 are approved as one batch and reviewed together.
 
 ## Proposed, confirmed by approving this plan
 - **D1.** Airflow starts our image with `DockerOperator`, so the same image runs unchanged and maps to Kubernetes pods in V2. Cost: Airflow gets the Docker socket, which is control of the host; local development only, UI bound to 127.0.0.1.
@@ -65,8 +68,8 @@ Ask first: D1 still agreed; the official Compose setup for Airflow 3.4.1 and pro
 ## T4. CI and image
 Files: `.github/workflows/ci.yml`, `Makefile`, `Dockerfile`, `README.md`.
 Ask first: action versions (verify; Node 24-compatible).
-- CI runs dbt build and tests on synthetic data. On push to `main` only, after tests pass, push `ghcr.io/sergiodreamer/drainlog-ca:<commit sha>` with `GITHUB_TOKEN`; `packages: write` on that job only. Package stays private.
-- Accept: green run; package visible to the owner and not publicly; pull requests never push.
+- CI runs dbt build and tests on synthetic data. On push to `main` only, after tests pass, push `ghcr.io/sergiodreamer/drainlog-ca:<commit sha>` with `GITHUB_TOKEN`; `packages: write` on that job only. A new package starts private; the owner sets it to public after the first push.
+- Accept: green run; package public and pulled from a logged-out machine; pull requests never push.
 
 ## T5. Licence review (G1 input)
 Files: `docs/g1-licence-review.md`, `DATA_LICENSE.md` (draft).
