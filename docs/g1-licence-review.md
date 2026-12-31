@@ -79,6 +79,9 @@ local and private processing is already permitted under the existing project rul
 (a) and (b) are not alternatives: the T2 report contains count sections and a largest-changes
 section, so both are needed for the report to be built as designed.
 
+Owner decision 2026-12-30: scope (b) covers every changed field of a version pair, shown with
+paging and filters.
+
 ## 5. Licence basis for `DATA_LICENSE.md`
 
 1. **Primary basis:** the Canada.ca Terms and Conditions (rows 1–3), for non-commercial reproduction

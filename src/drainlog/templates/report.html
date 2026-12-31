@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drainlog: observed changes in PHAC wastewater data</title>
+<style>
+:root{--bg:#f5f4f0;--surface:#fff;--surface2:#eeece6;--text:#1b1f23;--muted:#5b646b;--border:#d8d5cc;
+--chg:#6a3fc9;--up:#c23d17;--down:#1f67b1;--noise:#8d897f;--cov:#2f8f83;--warn:#d07a00;--radius:10px;
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html[data-theme=dark]{--bg:#14171a;--surface:#1d2226;--surface2:#293036;--text:#e9ebec;--muted:#a2abb2;--border:#3a444b;
+--chg:#ab8ff7;--up:#ff8f6b;--down:#74b3f5;--noise:#7c858b;--cov:#4fb3a5;--warn:#f2b03d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums lining-nums}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+header{background:var(--surface);border-bottom:1px solid var(--border)}
+.top{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:16px 0 8px}
+.top h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-.01em}
+.badge{font-size:12px;border:1px solid var(--border);border-radius:99px;padding:2px 10px;color:var(--muted)}
+.sp{flex:1}
+.btn{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--text)} .btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--text);border-color:var(--text);color:var(--bg)}
+:focus-visible{outline:2px solid var(--chg);outline-offset:2px}
+.pick{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-bottom:10px;font-size:14px;color:var(--muted)}
+select,input[type=search]{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px;min-width:0;max-width:100%}
+.pick select{font-weight:600;color:var(--text)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:none;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);white-space:nowrap}
+nav button[aria-selected=true]{color:var(--text);border-color:var(--text);font-weight:600}
+main.wrap{padding:22px 20px 60px}
+section.view{display:none} section.view.on{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 4px} .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px;max-width:78ch}
+.story{font-size:17px;line-height:1.55} .story p{margin:0 0 10px;max-width:74ch} .story b{font-weight:650}
+.story .lead{font-size:25px;line-height:1.28;font-weight:650;letter-spacing:-.015em;margin-bottom:14px}
+.story .lead em{font-style:normal;color:var(--chg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.kpi .v{font-size:28px;font-weight:650;letter-spacing:-.02em;line-height:1.1} .kpi .l{color:var(--muted);font-size:13px;margin-top:4px}
+.kpi.hl{border-color:var(--chg);border-width:2px} .kpi.hl .v{color:var(--chg)}
+.grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin-bottom:16px} .grid2>.card{margin-bottom:0}
+table{border-collapse:collapse;width:100%;font-size:14px} th{font-weight:600;color:var(--muted);font-size:12.5px;text-align:left;vertical-align:bottom}
+th,td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:middle} td.num,th.num{text-align:right}
+td small,.sm{color:var(--muted);font-size:12.5px}
+.hc{text-align:center;min-width:58px;border-left:3px solid var(--surface);border-bottom:3px solid var(--surface)!important;border-radius:7px;font-weight:600}
+th.hc{font-weight:600;background:none}
+#log td:first-child{white-space:nowrap} tr.pick-row{cursor:pointer} tr.pick-row:hover td:first-child{text-decoration:underline}
+tr.pick-row[aria-selected=true] td:first-child{box-shadow:inset 4px 0 0 var(--text);font-weight:650}
+button.link{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.tb{display:flex;align-items:center;gap:8px} .tb i{height:8px;background:var(--chg);border-radius:4px;display:block}
+.hrow{display:grid;grid-template-columns:150px 1fr 52px;gap:10px;align-items:center;font-size:14px;margin-bottom:7px}
+.hrow .bar{height:16px;background:var(--surface2);border-radius:4px;overflow:hidden} .hrow .bar i{display:block;height:100%;background:var(--chg)}
+.hrow .n{text-align:right;font-weight:600}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 128px minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px;margin-bottom:6px}
+.mrow .lab{text-align:center;white-space:nowrap} .mrow.head{color:var(--muted);font-size:12.5px;margin-bottom:8px}
+.mside{display:flex;align-items:center;gap:6px;min-width:0} .mside.l{flex-direction:row-reverse}
+.mside .mb{flex:1;height:16px;background:var(--surface2);border-radius:4px;overflow:hidden;display:flex} .mside.l .mb{justify-content:flex-end}
+.mside .mb i{display:block;height:100%;background:var(--up)} .mside.l .mb i{background:var(--down)}
+.mside .c{width:30px;font-weight:600;text-align:right} .mside.l .c{text-align:left} .mside.na{visibility:hidden}
+.scroll{overflow-x:auto}
+.filters{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:5px 12px;cursor:pointer;font-size:13.5px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.m{display:inline-block;font-size:12px;font-weight:600;border-radius:5px;padding:0 7px;border:1px solid var(--border);background:var(--surface2)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+.list{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 172px minmax(160px,1fr) 200px;gap:10px;align-items:center;text-align:left;
+background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:pointer;width:100%}
+.row:hover{border-color:var(--text)} .row[aria-pressed=true]{border-color:var(--text);box-shadow:inset 4px 0 0 var(--text)}
+.row .mf{display:flex;flex-direction:column;min-width:0} .row .mf>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .row .where{min-width:0} .row .where b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .chg .ar{font-weight:700;padding:0 5px}
+.up{color:var(--up)} .down{color:var(--down)}
+.rel{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.dv{position:relative;flex:0 0 64px;height:10px;border-radius:3px;background:var(--surface2)}
+.dv::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.dv i{position:absolute;top:0;bottom:0;min-width:2px} .dv i.up{left:50%;background:var(--up);border-radius:0 3px 3px 0} .dv i.down{right:50%;background:var(--down);border-radius:3px 0 0 3px}
+.dv i.over{background:linear-gradient(90deg,var(--up) 0,var(--up) calc(100% - 9px),var(--surface) calc(100% - 9px),var(--surface) calc(100% - 6px),var(--up) calc(100% - 6px))}
+.rel .t{flex:1;text-align:right;white-space:nowrap} .rel .t.big{font-weight:700} .rel .t small{font-weight:400;color:var(--muted);font-size:12.5px}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 10px} .key .dv{display:inline-block;width:60px;vertical-align:-1px;margin-right:7px}
+.pager{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px;font-size:14px;color:var(--muted)}
+.detail{position:sticky;top:12px} .detail h3{margin:0 0 2px;font-size:17px} .detail h4{margin:16px 0 6px;font-size:13.5px;color:var(--muted);font-weight:600}
+.detail dl{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px} .detail dt{color:var(--muted)} .detail dd{margin:0;overflow-wrap:anywhere}
+.detail ul{margin:0;padding:0;list-style:none;font-size:13.5px} .detail li{padding:3px 0;border-bottom:1px solid var(--border)}
+.cmp{margin:14px 0 0} .cmp div{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center;font-size:13px;margin-bottom:6px}
+.cmp i{display:block;height:18px;border-radius:4px;min-width:3px}
+.empty{color:var(--muted);padding:18px;border:1px dashed var(--border);border-radius:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.c1{fill:var(--cov);background:var(--cov)} .c2{fill:var(--warn);background:var(--warn)} .c0{fill:var(--text);background:var(--text)}
+.srow{display:grid;grid-template-columns:210px minmax(0,1fr) 170px;gap:12px;align-items:center;padding:5px 6px;border:0;border-bottom:1px solid var(--border);background:none;width:100%;text-align:left;cursor:pointer}
+.srow:hover,.srow[aria-pressed=true]{background:var(--surface2)}
+.srow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .srow svg{display:block;width:100%;height:18px;background:var(--surface2);border-radius:3px}
+.srow .st{font-size:13px;text-align:right} .srow .st b.bad{color:var(--warn)}
+.axis{display:grid;grid-template-columns:210px minmax(0,1fr) 170px;gap:12px;padding:0 6px;font-size:12px;color:var(--muted)}
+.axis div{position:relative;height:18px} .axis span{position:absolute;top:0;border-left:1px solid var(--border);padding-left:3px}
+.sdet{padding:10px 12px;margin:4px 0 8px;background:var(--surface2);border-radius:8px;font-size:14px}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface2);padding:14px;border-radius:8px;margin:0}
+ul.plain{margin:0;padding-left:18px;max-width:84ch} ul.plain li{margin-bottom:8px}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface2);padding:1px 4px;border-radius:4px}
+footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
+@media (max-width:900px){.grid2,.split{grid-template-columns:minmax(0,1fr)}.detail{position:static}
+.row{grid-template-columns:minmax(0,1fr);row-gap:3px}.row .mf{flex-direction:row;flex-wrap:wrap;gap:0 10px}.row .rel{justify-content:flex-start}.rel .t{flex:0 1 auto;text-align:left}
+.story .lead{font-size:21px}.story{font-size:16px}.hc{min-width:46px}.hrow{grid-template-columns:120px 1fr 44px}.mrow{grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);font-size:12.5px}
+.srow,.axis{grid-template-columns:minmax(0,1fr) 130px}.srow svg{grid-column:1/3;grid-row:2}.axis div:first-child{display:none}.axis div{grid-column:1/3}}
+[hidden]{display:none!important}
+.notice{background:var(--surface2);border-radius:8px;padding:12px 14px;margin-bottom:12px;max-width:90ch}
+#vers{width:auto} #vers th,#vers td{padding-right:28px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <h1>Drainlog: observed changes in PHAC wastewater data</h1><span class="badge" id="asof"></span>
+    <span class="sp"></span>
+    <button class="btn" id="theme" type="button">Dark</button>
+  </div>
+  <div class="pick" id="pick"><label for="pairsel">Comparing</label><select id="pairsel"></select>
+    <button class="btn" id="older" type="button" aria-label="Older comparison">← Older</button><button class="btn" id="newer" type="button" aria-label="Newer comparison">Newer →</button>
+    <span id="picknote"></span></div>
+  <nav role="tablist" aria-label="Report sections">
+    <button role="tab" id="tab-overview" aria-controls="overview" data-view="overview" aria-selected="true">Overview</button>
+    <button role="tab" id="tab-changes" aria-controls="changes" data-view="changes" aria-selected="false">All changes</button>
+    <button role="tab" id="tab-coverage" aria-controls="coverage" data-view="coverage" aria-selected="false">Coverage and missing weeks</button>
+    <button role="tab" id="tab-method" aria-controls="method" data-view="method" aria-selected="false">Method and attribution</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <noscript><div class="card">This report draws its tables in the browser and needs JavaScript. The file loads nothing from the network.</div></noscript>
+  <section class="view on" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div class="card story" id="message" hidden></div>
+    <div id="overview-body">
+      <div class="card story" id="story"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card"><h2>Every captured version, newest first</h2>
+          <p class="hint">Each line compares a version with the one captured before it. Numbers are rows. A stronger colour means more. Select a line to open that comparison.</p>
+          <div class="scroll"><table id="log"></table></div></div>
+        <div class="card"><h2>How big the changes to weekly averages were</h2>
+          <p class="hint" id="histhint"></p><div id="hist"></div>
+          <h2 style="margin-top:22px">Which values had smaller changes</h2><p class="hint" id="notehint"></p><div id="notes"></div></div>
+      </div>
+      <div class="card"><h2>Where the changes were</h2>
+        <p class="hint">Changed rows in this comparison, by place and virus measure. Every line is a separate series in PHAC's file. Canada and each province have their own published series, so their numbers are not totals of the cities and sites below them. Select a place to see its changes.</p>
+        <div class="filters" id="heatf"></div>
+        <div class="scroll"><table id="heat"></table></div>
+        <p style="margin:12px 0 0"><button class="btn" id="heatmore" type="button"></button></p></div>
+    </div>
+  </section>
+  <section class="view" id="changes" role="tabpanel" aria-labelledby="tab-changes">
+    <div class="notice" id="scope" hidden></div>
+    <div id="changes-body">
+      <div class="filters" id="f1"></div>
+      <div class="filters" id="f2"></div>
+      <div class="split"><div><p class="key" id="key"></p><div class="list" id="list"></div><div class="pager" id="pager"></div></div><aside class="card detail" id="detail" aria-live="polite"></aside></div>
+    </div>
+  </section>
+  <section class="view" id="coverage" role="tabpanel" aria-labelledby="tab-coverage">
+    <div class="card"><h2>Which weeks are published, series by series</h2>
+      <p class="hint">Latest captured version of the file. One line per series, one mark per week, from the first to the last week it has. The list starts with the series that have the most missing weeks. Select a line for the dates.</p>
+      <div class="filters" id="cf"></div>
+      <div class="legend"><span><i class="c1"></i>Week published</span><span><i class="c2"></i>Was published in an earlier version, not in the latest</span><span><i class="c0"></i>No row in any captured version</span></div>
+      <div class="axis" id="axis"></div><div id="strips"></div><div class="pager" id="spager"></div></div>
+    <div class="kpis" id="gkpis"></div>
+    <div class="card"><h2>Rows that disappeared between versions</h2>
+      <p class="hint">Across all captured versions. Missing weeks in a row are combined into one line. A gap has published weeks before and after it; the others are at the start or end of a series.</p>
+      <div class="filters" id="gf"></div><div class="scroll"><table id="gone"></table></div><div class="pager" id="gpager"></div></div>
+  </section>
+  <section class="view" id="method" role="tabpanel" aria-labelledby="tab-method">
+    <div class="card"><h2>Freshness</h2><ul class="plain" id="fresh"></ul></div>
+    <div class="card"><h2>Method and limits</h2><ul class="plain" id="meth"></ul></div>
+    <div class="card"><h2>What this file holds</h2><p id="holds" style="margin:0;max-width:84ch"></p></div>
+    <div class="card"><h2>Captured versions</h2><p class="hint">Time of the first capture of each distinct file content (UTC), and the start of the SHA-256 hash of that content.</p><div class="scroll"><table id="vers"></table></div></div>
+    <div class="card"><h2>Source and attribution</h2><pre id="attr"></pre></div>
+  </section>
+  <footer id="foot"></footer>
+</main>
+<script type="application/json" id="d-meta">/*META*/</script>
+<!--ROWS-->
+<script>
+'use strict';
+// The data is embedded as JSON above. The page data is read at once; the changed values of a
+// comparison are read the first time that comparison is opened, so a large file opens fast.
+const D = JSON.parse(document.getElementById('d-meta').textContent);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const n = x => Number(x).toLocaleString('en-CA');
+// The same pattern as the dbt models use to decide what is a number.
+const NUM = /^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?$/;
+const sigF = new Intl.NumberFormat('en-CA', {maximumSignificantDigits: 4});
+const sig = x => x === '' ? '(blank)' : NUM.test(x) ? sigF.format(Number(x)) : String(x);
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ISO = /^\d{4}-\d{2}-\d{2}/;
+const day = s => ISO.test(s) ? `${+s.slice(8, 10)} ${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}` : String(s);
+const pct = (a, b) => b ? 100 * a / b : 0;
+const p1 = x => (x > 0 && x < 0.1 ? '<0.1' : x.toFixed(1)) + '%';
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+const sum = a => a.reduce((s, x) => s + x, 0);
+
+// Places. D.locs[i] = [name, 1 if it is a site, province, level, site name].
+const LV = {Country: 'national series', Province: 'province or territory', City: 'city', Site: 'site'};
+// PHAC's data dictionary: min and max are the lowest and highest weekly average recorded over
+// the years for the same epidemiological week, so they repeat on the rows of every year.
+const FIELD_NAMES = {w_avg: 'Weekly average', min: 'Lowest on record', max: 'Highest on record', populationcoverage: 'Population coverage'};
+const FIELD_NOTES = {
+  min: 'The lowest weekly average recorded over the years for this week of the year. It is the same on the rows of every year, so one new weekly average can change it on several rows.',
+  max: 'The highest weekly average recorded over the years for this week of the year. It is the same on the rows of every year, so one new weekly average can change it on several rows.',
+  populationcoverage: 'The share of the population in the area that the tested sites cover.',
+};
+const FN = D.fields.map(f => FIELD_NAMES[f] || f);
+const NM = D.measures.length;
+const locName = i => D.locs[i][0], locProv = i => D.locs[i][2], locLv = i => D.locs[i][3];
+const locSub = i => locLv(i) === 'Country' || locLv(i) === 'Province' ? LV[locLv(i)] : `${locProv(i) ? esc(locProv(i)) + ' · ' : ''}${LV[locLv(i)]}`;
+const PROVS = [...new Set(D.locs.map(l => l[2]).filter(Boolean))].sort();
+const grp = lv => lv === 'Country' || lv === 'Province' ? 'top' : lv;
+const GROUPS = [['top', 'Canada and provinces'], ['City', 'Cities'], ['Site', 'Sites']];
+const NOFILTER = {prov: '', lv: '', loc: '', meas: '', field: '', tier: '', dir: '', min: 0, q: ''};
+
+// Size groups: D.sizeEdges are upper edges of the change from the old value (1 = doubled).
+// Up to 100% the labels are percentages; above that they say how many times the old value.
+const pcE = e => `${+(e * 100).toFixed(4)}%`, tmE = e => `${+(e + 1).toFixed(2)}×`;
+const SIZE_LABELS = D.sizeEdges.map((e, i) => {
+  const lo = i ? D.sizeEdges[i - 1] : null;
+  if (e > 1) return `above ${tmE(lo)} to ${tmE(e)}`;
+  return `${lo === null ? 'above 1%' : pcE(lo)} to ${pcE(e)}${e === 1 ? ' (2×)' : ''}`;
+}).concat(`above ${D.sizeEdges[D.sizeEdges.length - 1] >= 1 ? tmE(D.sizeEdges[D.sizeEdges.length - 1]) : pcE(D.sizeEdges[D.sizeEdges.length - 1])}`);
+
+// Small pieces of markup.
+const heatBg = (v, mx, c) => {
+  if (!v) return 'color:var(--muted);font-weight:400';
+  const a = Math.round(18 + 72 * Math.log1p(v) / Math.log1p(mx));
+  return `background:color-mix(in srgb, var(${c}) ${a}%, var(--surface));color:${a > 58 ? 'var(--surface)' : 'var(--text)'}`;
+};
+const chips = (items, cur, attr) => items.map(([k, l]) => `<button class="chip" type="button" data-${attr}="${esc(k)}" aria-pressed="${String(k) === String(cur)}">${l}</button>`).join('');
+const opts = (items, cur) => items.map(([k, l]) => `<option value="${esc(k)}"${String(k) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`).join('');
+const kpi = (x, l, hl) => `<div class="kpi${hl ? ' hl' : ''}"><div class="v">${n(x)}</div><div class="l">${l}</div></div>`;
+const dcls = d => d > 0 ? 'up' : d < 0 ? 'down' : '', arrow = d => d > 0 ? '↗' : d < 0 ? '↘' : '→';
+// The size of a change is counted from the old value: (new - old) / |old|. 1 is a value that
+// doubled. Infinite when the old value is 0, NaN when either side is not a number.
+function change(o, w) {
+  if (!NUM.test(o) || !NUM.test(w)) return NaN;
+  const a = Number(o), b = Number(w);
+  if (a === 0) return b === 0 ? 0 : b > 0 ? Infinity : -Infinity;
+  return (b - a) / Math.abs(a);
+}
+const fx = d => new Intl.NumberFormat('en-CA', {minimumFractionDigits: d, maximumFractionDigits: d});
+const FX = [fx(0), fx(1), fx(2)];
+// "+125%", "−55.5%", "+0.03%". Fewer decimals for larger numbers.
+function pctTxt(c) {
+  const a = Math.abs(c) * 100;
+  if (a === 0) return '0%';
+  return (c > 0 ? '+' : '−') + (a >= 99.95 ? FX[0].format(a) : a >= 0.995 ? FX[1].format(a) : a >= 0.01 ? FX[2].format(a) : String(Number(a.toPrecision(1)))) + '%';
+}
+// "2.2×": how many times the old value the new one is, from twice the old value up.
+const timesTxt = c => c >= 1 && isFinite(c) ? (c >= 8.95 ? FX[0].format(c + 1) : FX[1].format(c + 1)) + '×' : '';
+function chgTxt(c, o, w) {
+  if (Number.isNaN(c)) return w === '' ? 'now blank' : o === '' ? 'was blank' : 'not a number';
+  if (!isFinite(c)) return 'from 0';
+  const t = timesTxt(c);
+  return pctTxt(c) + (t ? ` <small>(${t})</small>` : '');
+}
+const chgInline = (c, o, w) => chgTxt(c, o, w).replace(/ <small>\((.+)\)<\/small>/, ', $1');
+// The bar: left of the middle is a decrease, right an increase. A full half is 100%; a bar
+// with a cut is more than 100%.
+function barHtml(c) {
+  if (Number.isNaN(c) || c === 0) return '<span class="dv"></span>';
+  return `<span class="dv"><i class="${c > 0 ? 'up' : 'down'}${Math.abs(c) > 1 ? ' over' : ''}" style="width:${(Math.min(1, Math.abs(c)) * 50).toFixed(2)}%"></i></span>`;
+}
+// Old and new value with enough digits to tell them apart.
+function pairSig(o, w) {
+  if (!NUM.test(o) || !NUM.test(w) || Number(o) === Number(w)) return [sig(o), sig(w)];
+  for (let d = 4; d <= 15; d++) {
+    const f = new Intl.NumberFormat('en-CA', {maximumSignificantDigits: d}), a = f.format(Number(o)), b = f.format(Number(w));
+    if (a !== b) return [a, b];
+  }
+  return [String(o), String(w)];
+}
+const sizeBin = a => { const b = D.sizeEdges.findIndex(e => a <= e); return b < 0 ? D.sizeEdges.length : b; };
+const pageLine = (total, page, per, what) => {
+  const a = total ? page * per + 1 : 0, b = Math.min(total, (page + 1) * per);
+  return `<span><b style="color:var(--text)">${n(a)}–${n(b)}</b> of ${n(total)} ${what}</span>`
+    + `<button class="btn" type="button" data-pg="-1"${page ? '' : ' disabled'}>← Previous</button>`
+    + `<button class="btn" type="button" data-pg="1"${b < total ? '' : ' disabled'}>Next →</button>`;
+};
+
+// State of the page.
+const S = {pair: D.versions.length - 1, view: 'overview', heatGrp: 'top', heatProv: '', heatAll: false,
+  f: {...NOFILTER, tier: '1'}, sort: 'size', page: 0, per: 25, sel: null, last: [], trailOpen: false,
+  cov: {meas: 0, grp: 'top', prov: '', sel: null, page: 0}, g: {kind: '', q: '', page: 0}};
+
+// The changed values of one comparison: columns l (place), w (week), m (measure), f (field),
+// o (old), n (new), t (1 = weekly average above 1%), h (in how many comparisons this same
+// value changed), stored largest change first. Null when the file holds no values for it.
+const cache = {};
+function rowsOf(number) {
+  const el = document.getElementById('d-rows-' + number);
+  return el ? JSON.parse(el.textContent) : null;
+}
+function direction(o, w) {
+  if (!NUM.test(o) || !NUM.test(w)) return 0;
+  const a = Number(o), b = Number(w);
+  return b > a ? 1 : b < a ? -1 : 0;
+}
+function P(pi = S.pair) {
+  const v = D.versions[pi];
+  if (cache[v.n]) return cache[v.n];
+  const R = rowsOf(v.n), N = R ? R.l.length : 0, dir = new Int8Array(N), chg = new Float64Array(N);
+  for (let i = 0; i < N; i++) { chg[i] = change(R.o[i], R.n[i]); dir[i] = direction(R.o[i], R.n[i]); }
+  return cache[v.n] = {v, R, N, dir, chg};
+}
+const wkText = i => D.weeks[i];
+
+// Header
+function setPair(i) {
+  if (i < 0 || i >= D.versions.length) return;
+  S.pair = i; S.sel = null; S.page = 0; S.f.loc = '';
+  drawAll();
+}
+function drawAll() {
+  $('#pairsel').value = S.pair;
+  $('#older').disabled = S.pair === 0;
+  $('#newer').disabled = S.pair === D.versions.length - 1;
+  $('#picknote').textContent = `Comparison ${S.pair + 1} of ${D.versions.length}. Each version is compared with the one captured before it.`;
+  drawOverview();
+  if (S.view === 'changes') drawChanges();
+}
+
+// Overview: every number here comes from the counts in the page data, not from the values.
+function drawOverview() {
+  const v = D.versions[S.pair], both = v.revised + v.unchanged, top = v.top;
+  $('#story').innerHTML = `
+  <p class="lead">${v.main ? `<em>${n(v.main)}</em> published weekly averages changed by more than 1%` : 'No published weekly average changed by more than 1%'} between ${day(v.old)} and ${day(v.new)}.</p>
+  <p>In total, <b>${n(v.revised)}</b> of the ${n(both)} rows present in both versions changed in some value (${p1(pct(v.revised, both))}). <b>${n(v.note)}</b> of them changed by 1% or less, or only in the lowest or highest on record for the week or the population coverage${v.noise ? `, and <b>${n(v.noise)}</b> by no more than one part in a million` : ''}.</p>
+  <p>The newer version added <b>${n(v.added)}</b> rows, and ${v.missing ? `<b>${n(v.missing)}</b> rows disappeared` : 'no rows disappeared'}.</p>
+  ${top ? `<p>Largest change to a weekly average: ${esc(locName(top.l))}, ${esc(D.measures[top.m])}, week of ${esc(day(top.week))}, from <b>${esc(pairSig(top.old, top.new)[0])}</b> to <b class="${dcls(top.dir)}">${esc(pairSig(top.old, top.new)[1])}</b> (${chgInline(change(top.old, top.new), top.old, top.new)}). Of the ${n(v.f_main)} larger changes, <span class="up">${n(v.ups)} went up</span> and <span class="down">${n(v.downs)} went down</span>.</p>` : ''}
+  <p class="sm" style="margin:0;font-size:14px">These are observed differences between two captured versions of the file. The report does not say why a value changed.</p>`;
+  $('#kpis').innerHTML = kpi(v.main, 'weekly averages changed by more than 1%', true) + kpi(v.revised, 'rows changed in any value') + kpi(v.added, 'rows added')
+    + kpi(v.missing, 'rows disappeared') + kpi(v.heat.length, 'places with a change') + kpi(v.unchanged, 'rows unchanged');
+
+  const V = D.versions, mx = k => Math.max(...V.map(x => x[k]));
+  const cols = [['main', 'Weekly average changed by more than 1%', '--chg'], ['note', 'Smaller change', '--chg'], ['noise', 'One part in a million or less', '--noise'], ['added', 'Rows added', '--noise'], ['missing', 'Rows disappeared', '--warn']];
+  $('#log').innerHTML = `<thead><tr><th scope="col">Version captured</th>${cols.map(c => `<th scope="col" class="hc">${c[1]}</th>`).join('')}</tr></thead><tbody>`
+    + V.map((x, i) => `<tr class="pick-row" data-i="${i}" aria-selected="${i === S.pair}"><td><button class="link" type="button">${day(x.new)}</button><br><small>previous: ${day(x.old)}</small></td>`
+      + cols.map(c => `<td class="hc" style="${heatBg(x[c[0]], mx(c[0]), c[2])}">${x[c[0]] ? n(x[c[0]]) : '·'}</td>`).join('') + '</tr>').reverse().join('') + '</tbody>';
+
+  const hr = (l, c, m, col) => `<div class="hrow"><span>${l}</span><span class="bar"><i style="width:${pct(c, m)}%${col ? ';background:' + col : ''}"></i></span><span class="n">${n(c)}</span></div>`;
+  const bm = Math.max(1, v.fromZero, ...v.binsUp, ...v.binsDown);
+  const side = (c, l, na) => `<span class="mside${l ? ' l' : ''}${na ? ' na' : ''}"><span class="mb"><i style="width:${pct(c, bm)}%"></i></span><span class="c">${n(c)}</span></span>`;
+  const mrow = (label, dn, up, noDown) => `<div class="mrow">${side(dn, true, noDown)}<span class="lab">${label}</span>${side(up, false)}</div>`;
+  $('#histhint').textContent = `The ${n(v.f_main)} changes above 1% in this comparison, by how far the new value is from the old one. A value cannot go down by more than 100%.`;
+  $('#hist').innerHTML = `<div class="mrow head"><span style="text-align:right" class="down">↘ ${n(v.downs)} went down</span><span class="lab">Change from old value</span><span class="up">↗ ${n(v.ups)} went up</span></div>`
+    + SIZE_LABELS.map((l, i) => mrow(l, v.binsDown[i], v.binsUp[i], D.sizeEdges[i - 1] >= 1)).join('')
+    + (v.fromZero ? mrow('from 0', 0, v.fromZero, true) : '')
+    + (v.blank ? `<p class="sm" style="margin:8px 0 0">${n(v.blank)} more ${v.blank === 1 ? 'has' : 'have'} no size: one side is blank or not a number.</p>` : '');
+  $('#notehint').textContent = `The ${n(v.f_note)} changes of 1% or less, or to a value other than the weekly average. The lowest and highest on record belong to a week of the year and repeat on the rows of every year, so one new weekly average can change them on several rows.`;
+  $('#notes').innerHTML = FN.map((f, i) => hr(f, v.noteByField[i], Math.max(1, ...v.noteByField), 'color-mix(in srgb, var(--chg) 45%, var(--surface))')).join('');
+  drawHeat();
+}
+$('#log').addEventListener('click', e => { const tr = e.target.closest('tr.pick-row'); if (tr) setPair(+tr.dataset.i); });
+
+// Overview: place by measure. v.heat lines are [place, count per measure...].
+function drawHeat() {
+  const v = D.versions[S.pair];
+  let rows = v.heat.map(h => ({li: h[0], c: h.slice(1), total: sum(h.slice(1))}))
+    .filter(r => grp(locLv(r.li)) === S.heatGrp && (S.heatGrp === 'top' || !S.heatProv || locProv(r.li) === S.heatProv))
+    .sort((a, b) => b.total - a.total || locName(a.li).localeCompare(locName(b.li)));
+  const all = rows.length, mx = Math.max(1, ...v.heat.flatMap(h => h.slice(1))), tmx = Math.max(1, ...rows.map(r => r.total));
+  if (!S.heatAll) rows = rows.slice(0, 14);
+  $('#heatf').innerHTML = chips(GROUPS, S.heatGrp, 'hg') + (S.heatGrp === 'top' ? '' : ` <select id="heatprov" aria-label="Province">${opts([['', 'All provinces'], ...PROVS.map(x => [x, x])], S.heatProv)}</select>`);
+  $('#heat').innerHTML = `<thead><tr><th scope="col">Place</th>${D.measures.map(m => `<th scope="col" class="hc"><span class="m">${esc(m)}</span></th>`).join('')}<th scope="col">Rows changed</th></tr></thead><tbody>`
+    + (rows.length ? rows.map(r => `<tr class="pick-row" data-li="${r.li}"><td><button class="link" type="button">${esc(locName(r.li))}</button> <small>${locSub(r.li)}</small></td>`
+      + r.c.map(c => `<td class="hc" style="${heatBg(c, mx, '--chg')}">${c || '·'}</td>`).join('')
+      + `<td><span class="tb"><i style="width:${Math.max(3, 110 * r.total / tmx)}px"></i>${n(r.total)}</span></td></tr>`).join('')
+      : `<tr><td colspan="${NM + 2}" class="sm">No changes at this level in this comparison.</td></tr>`) + '</tbody>';
+  const b = $('#heatmore'); b.hidden = all <= 14; b.textContent = S.heatAll ? 'Show fewer' : `Show all ${all}`;
+}
+$('#heatmore').onclick = () => { S.heatAll = !S.heatAll; drawHeat(); };
+$('#heatf').addEventListener('click', e => { const b = e.target.closest('[data-hg]'); if (b) { S.heatGrp = b.dataset.hg; S.heatAll = false; drawHeat(); } });
+$('#heatf').addEventListener('change', e => { if (e.target.id === 'heatprov') { S.heatProv = e.target.value; drawHeat(); } });
+$('#heat').addEventListener('click', e => {
+  const tr = e.target.closest('tr.pick-row'); if (!tr) return;
+  Object.assign(S.f, NOFILTER, {loc: tr.dataset.li}); S.sel = null; S.page = 0; show('changes');
+});
+
+// All changes
+function matches() {
+  const p = P(), R = p.R, f = S.f, out = [], q = f.q.trim().toLowerCase();
+  for (let i = 0; i < p.N; i++) {
+    const L = D.locs[R.l[i]];
+    if (f.loc !== '' && R.l[i] !== +f.loc) continue;
+    if (f.prov && L[2] !== f.prov) continue;
+    if (f.lv && grp(L[3]) !== f.lv) continue;
+    if (f.meas !== '' && R.m[i] !== +f.meas) continue;
+    if (f.field !== '' && R.f[i] !== +f.field) continue;
+    if (f.tier !== '' && R.t[i] !== +f.tier) continue;
+    if (f.dir && p.dir[i] !== +f.dir) continue;
+    if (f.min && !(Math.abs(p.chg[i]) >= f.min)) continue;
+    if (q && !L[0].toLowerCase().includes(q) && !wkText(R.w[i]).includes(q) && !day(wkText(R.w[i])).toLowerCase().includes(q)) continue;
+    out.push(i);
+  }
+  // The values are stored largest change first.
+  if (S.sort === 'week') out.sort((a, b) => wkText(R.w[b]).localeCompare(wkText(R.w[a])) || a - b);
+  if (S.sort === 'place') out.sort((a, b) => locName(R.l[a]).localeCompare(locName(R.l[b])) || wkText(R.w[b]).localeCompare(wkText(R.w[a])) || a - b);
+  return out;
+}
+function drawChanges() {
+  const p = P(), R = p.R, v = p.v, f = S.f, scope = $('#scope');
+  scope.hidden = v.embedded === 'all';
+  $('#changes-body').hidden = v.embedded === 'none';
+  if (v.embedded === 'none') {
+    scope.textContent = `This file was made without the old and new values of older comparisons. For this comparison it holds the counts on the Overview tab: ${n(v.f_main)} weekly averages changed by more than 1% and ${n(v.f_note)} smaller or other changes.`;
+    return;
+  }
+  if (v.embedded === 'main') {
+    scope.textContent = `This file holds the weekly averages that changed by more than 1%. The ${n(v.f_note)} smaller or other changes in this comparison are counted, not listed.`;
+    if (f.tier === '0') f.tier = '';
+  }
+  const places = v.heat.map(h => h[0]).filter(li => (!f.prov || locProv(li) === f.prov) && (!f.lv || grp(locLv(li)) === f.lv))
+    .sort((a, b) => locName(a).localeCompare(locName(b))).map(li => [li, `${locName(li)} (${LV[locLv(li)]})`]);
+  $('#f1').innerHTML = `<select data-k="prov" aria-label="Province">${opts([['', 'All provinces'], ...PROVS.map(x => [x, x])], f.prov)}</select>
+    <select data-k="lv" aria-label="Level">${opts([['', 'All levels'], ...GROUPS], f.lv)}</select>
+    <select data-k="loc" aria-label="Place">${opts([['', `All places (${places.length})`], ...places], f.loc)}</select>
+    <select data-k="meas" aria-label="Virus measure">${opts([['', 'All measures'], ...D.measures.map((m, i) => [i, m])], f.meas)}</select>
+    <input type="search" data-k="q" style="min-width:250px" placeholder="Search place or week" value="${esc(f.q)}" aria-label="Search place or week">`;
+  const tiers = [['1', `Weekly average, above 1% (${n(v.f_main)})`]].concat(v.embedded === 'all' ? [['0', `Smaller or other values (${n(v.f_note)})`]] : []);
+  $('#f2').innerHTML = chips(tiers, f.tier, 'tier')
+    + ' ' + chips([['1', '↗ Went up'], ['-1', '↘ Went down']], f.dir, 'dir')
+    + ` <select data-k="field" aria-label="Value">${opts([['', 'All values'], ...FN.map((x, i) => [i, x])], f.field)}</select>
+    <select data-k="min" aria-label="Minimum size">${opts([[0, 'Any size'], [0.05, '5% or more'], [0.1, '10% or more'], [0.25, '25% or more'], [0.5, '50% or more'], [1, '100% or more'], [9, '10× or more']], f.min)}</select>
+    <select data-k="sort" aria-label="Order">${opts([['size', 'Largest change first'], ['week', 'Newest week first'], ['place', 'Place A to Z']], S.sort)}</select>
+    <button class="btn" type="button" id="fclear">Clear filters</button>`;
+  $('#key').innerHTML = `<span>Change is counted from the old value.</span><span>${barHtml(-0.5)}down 50%</span><span>${barHtml(0.5)}up 50%</span><span>${barHtml(2)}more than doubled; (2.5×) means 2.5 times the old value</span>`;
+  const rows = matches(), pages = Math.max(1, Math.ceil(rows.length / S.per));
+  S.page = Math.min(S.page, pages - 1);
+  const slice = rows.slice(S.page * S.per, (S.page + 1) * S.per);
+  if (S.sel === null || !rows.includes(S.sel)) S.sel = slice.length ? slice[0] : null;
+  $('#list').innerHTML = slice.length ? slice.map(i => {
+    const d = p.dir[i], c = p.chg[i], [so, sn] = pairSig(R.o[i], R.n[i]);
+    return `<button class="row" type="button" data-i="${i}" aria-pressed="${i === S.sel}">
+    <span class="where"><b>${esc(locName(R.l[i]))}</b><small class="sm">${locSub(R.l[i])}</small></span>
+    <span class="mf"><span><span class="m">${esc(D.measures[R.m[i]])}</span> <small class="sm">${FN[R.f[i]].toLowerCase()}</small></span><small class="sm">week of ${esc(day(wkText(R.w[i])))}</small></span>
+    <span class="chg">${esc(so)}<span class="ar ${dcls(d)}">${arrow(d)}</span><b class="${dcls(d)}">${esc(sn)}</b></span>
+    <span class="rel">${barHtml(c)}<span class="t${R.t[i] ? ' big' : ''} ${dcls(d)}">${chgTxt(c, R.o[i], R.n[i])}</span></span></button>`;
+  }).join('') : '<div class="empty">No changed values match these filters in this comparison.</div>';
+  $('#pager').innerHTML = pageLine(rows.length, S.page, S.per, 'changed values')
+    + `<label>Rows per page <select data-per>${opts([10, 25, 50, 100, 250].map(x => [x, x]), S.per)}</select></label>`
+    + ` <span class="sp"></span><button class="btn primary" type="button" id="csv"${rows.length ? '' : ' disabled'}>Download these ${n(rows.length)} rows (CSV)</button>`;
+  S.last = rows;
+  drawDetail(S.sel);
+}
+function onFilter(e) {
+  const k = e.target.dataset.k; if (!k) return;
+  const val = e.target.value;
+  if (k === 'sort') S.sort = val; else S.f[k] = k === 'min' ? +val : val;
+  if (k === 'prov' || k === 'lv') S.f.loc = '';
+  S.page = 0; S.sel = null; drawChanges();
+  if (k === 'q') { const el = $('#f1 [data-k=q]'); el.focus(); el.setSelectionRange(val.length, val.length); }
+}
+$('#f1').addEventListener('change', e => { if (e.target.dataset.k !== 'q') onFilter(e); });
+$('#f1').addEventListener('input', e => { if (e.target.dataset.k === 'q') onFilter(e); });
+$('#f2').addEventListener('change', onFilter);
+$('#f2').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (e.target.id === 'fclear') Object.assign(S.f, NOFILTER);
+  else if (b && b.dataset.tier !== undefined) S.f.tier = S.f.tier === b.dataset.tier ? '' : b.dataset.tier;
+  else if (b && b.dataset.dir !== undefined) S.f.dir = S.f.dir === b.dataset.dir ? '' : b.dataset.dir;
+  else return;
+  S.page = 0; S.sel = null; drawChanges();
+});
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('.row'); if (!b) return;
+  S.sel = +b.dataset.i;
+  $$('#list .row').forEach(x => x.setAttribute('aria-pressed', x === b));
+  drawDetail(S.sel);
+});
+$('#pager').addEventListener('click', e => {
+  if (e.target.dataset.pg) { S.page += +e.target.dataset.pg; S.sel = null; drawChanges(); window.scrollTo(0, 0); }
+  if (e.target.id === 'csv') downloadCsv(S.last);
+});
+$('#pager').addEventListener('change', e => { if (e.target.hasAttribute('data-per')) { S.per = +e.target.value; S.page = 0; drawChanges(); } });
+
+// One value across all comparisons. Reading every comparison takes a moment in a large file,
+// so it happens only when the reader asks for it.
+const valueKey = (R, i) => ((R.l[i] * D.weeks.length + R.w[i]) * NM + R.m[i]) * D.fields.length + R.f[i];
+let trail = null;
+function getTrail() {
+  if (trail) return trail;
+  trail = new Map();
+  D.versions.forEach((v, pi) => {
+    const R = P(pi).R; if (!R) return;
+    for (let i = 0; i < R.l.length; i++) { const k = valueKey(R, i); let a = trail.get(k); if (!a) trail.set(k, a = []); a.push(pi, i); }
+  });
+  return trail;
+}
+function trailHtml(i) {
+  const R = P().R, h = R.h[i];
+  if (h < 2) return '<p class="sm" style="margin:0">This is the only observed change to this value.</p>';
+  if (!S.trailOpen) return `<p class="sm" style="margin:0 0 8px">This value changed in ${n(h)} comparisons.</p><button class="btn" type="button" id="trailbtn">Show them</button>`;
+  const t = getTrail().get(valueKey(R, i)) || [], items = [];
+  for (let k = 0; k < t.length; k += 2) {
+    const RR = P(t[k]).R, j = t[k + 1];
+    items.push(`<li${t[k] === S.pair ? ' style="font-weight:650"' : ''}>${day(D.versions[t[k]].new)}: ${esc(pairSig(RR.o[j], RR.n[j]).join(' → '))} <span class="sm">${chgTxt(P(t[k]).chg[j], RR.o[j], RR.n[j])}</span></li>`);
+  }
+  const missing = h - items.length;
+  return `<ul>${items.join('')}</ul>${missing > 0 ? `<p class="sm" style="margin:6px 0 0">${n(missing)} more in comparisons whose values are not in this file.</p>` : ''}`;
+}
+function drawDetail(i) {
+  if (i === null) { $('#detail').innerHTML = '<p class="sm" style="margin:0">Select a change to see its details.</p>'; return; }
+  const p = P(), R = p.R, v = p.v, d = p.dir[i], c = p.chg[i], num = NUM.test(R.o[i]) && NUM.test(R.n[i]);
+  const share = !num || !isFinite(c) || c === 0 ? '' : c >= 1 ? `The new value is ${FX[2].format(c + 1)} times the old value.` : `The new value is ${FX[1].format((c + 1) * 100)}% of the old value.`;
+  const edge = !R.t[i] && D.fields[R.f[i]] === 'w_avg' && Math.abs(c) > 0.01 ? ' The 1% line is measured against the larger of the two values.' : '';
+  const o = Math.abs(Number(R.o[i])), w = Math.abs(Number(R.n[i])), mx = Math.max(o, w);
+  const same = [];
+  for (let j = 0; j < p.N; j++) if (j !== i && R.l[j] === R.l[i] && R.w[j] === R.w[i] && R.m[j] === R.m[i]) same.push(j);
+  $('#detail').innerHTML = `<h3>${esc(locName(R.l[i]))}</h3><div class="sm">${locSub(R.l[i])} · <span class="m">${esc(D.measures[R.m[i]])}</span> · week of ${esc(day(wkText(R.w[i])))}</div>
+  ${num ? `<div class="cmp"><div><span>Old</span><i style="width:${pct(o, mx)}%;background:var(--noise)"></i></div><div><span>New</span><i class="${dcls(d)}" style="width:${pct(w, mx)}%;background:currentColor"></i></div></div>` : ''}
+  <dl><dt>Value</dt><dd>${FN[R.f[i]]} (<code>${esc(D.fields[R.f[i]])}</code>)${FIELD_NOTES[D.fields[R.f[i]]] ? `<br><span class="sm">${FIELD_NOTES[D.fields[R.f[i]]]}</span>` : ''}</dd><dt>Old</dt><dd>${esc(R.o[i] || '(blank)')}</dd><dt>New</dt><dd>${esc(R.n[i] || '(blank)')}</dd>
+  <dt>Direction</dt><dd class="${dcls(d)}">${d > 0 ? '↗ went up' : d < 0 ? '↘ went down' : 'not a number on one side'}</dd>
+  <dt>Change</dt><dd><b class="${dcls(d)}">${chgTxt(c, R.o[i], R.n[i])}</b>${num && isFinite(c) ? ' from the old value' : num ? ': the old value is 0, so there is no percentage' : ''}. ${share}</dd>
+  <dt>Group</dt><dd>${R.t[i] ? 'Weekly average, above 1%' : 'Smaller or other value'}.${edge}</dd>
+  <dt>Versions</dt><dd>${day(v.old)} → ${day(v.new)}</dd></dl>
+  ${same.length ? `<h4>Other values changed in the same row</h4><ul>${same.map(j => `<li>${FN[R.f[j]]}: ${esc(pairSig(R.o[j], R.n[j])[0])} <span class="${dcls(p.dir[j])}">${arrow(p.dir[j])} ${esc(pairSig(R.o[j], R.n[j])[1])}</span> <span class="sm">${chgTxt(p.chg[j], R.o[j], R.n[j])}</span></li>`).join('')}</ul>` : ''}
+  <h4>This value across all captured versions</h4><div id="trail">${trailHtml(i)}</div>
+  <p style="margin:14px 0 0"><button class="btn" type="button" id="only">Show only ${esc(locName(R.l[i]))}</button></p>`;
+  $('#only').onclick = () => { Object.assign(S.f, {loc: String(R.l[i]), prov: '', lv: ''}); S.page = 0; drawChanges(); };
+  const tb = $('#trailbtn');
+  if (tb) tb.onclick = () => { S.trailOpen = true; $('#trail').innerHTML = trailHtml(i); };
+}
+
+// Download: the filtered rows of the selected comparison, with the attribution block on top.
+const csvCell = s => /[",\n\r]/.test(s) ? '"' + String(s).replace(/"/g, '""') + '"' : String(s);
+function csvText(rows) {
+  const p = P(), R = p.R, v = p.v;
+  const out = D.attribution.split('\n').map(l => '# ' + l);
+  out.push(`# Compared versions: ${v.old} and ${v.new}. Observed changes, not confirmed corrections.`);
+  out.push('# percent_change_from_old = 100 * (new_value - old_value) / |old_value|; empty when the old value is 0 or a side is not a number.');
+  out.push('# group: main = weekly average, difference above 1% of the larger value, or blank or not a number on one side; note = other changes.');
+  out.push('old_version_captured,new_version_captured,location,site,province,level,weekstart,measure,field,old_value,new_value,percent_change_from_old,group');
+  for (const i of rows) {
+    const L = D.locs[R.l[i]];
+    out.push([v.old, v.new, L[0], L[4], L[2], L[3], wkText(R.w[i]), D.measures[R.m[i]], D.fields[R.f[i]], R.o[i], R.n[i], isFinite(p.chg[i]) ? p.chg[i] * 100 : '', R.t[i] ? 'main' : 'note'].map(csvCell).join(','));
+  }
+  return out.join('\n') + '\n';
+}
+function downloadCsv(rows) {
+  const v = P().v, a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csvText(rows)], {type: 'text/csv'}));
+  a.download = `drainlog-changes-${v.old.slice(0, 10)}-to-${v.new.slice(0, 10)}.csv`;
+  a.click();
+}
+
+// Coverage. D.cov lines are [place, measure, offset of the first week, one mark per week].
+const W0 = D.coverageStart ? Date.UTC(+D.coverageStart.slice(0, 4), +D.coverageStart.slice(5, 7) - 1, +D.coverageStart.slice(8, 10)) : 0;
+const covDay = i => day(new Date(W0 + i * 6048e5).toISOString().slice(0, 10));
+const NW = Math.max(1, ...D.cov.map(s => s[2] + s[3].length));
+function runs(str) {
+  const out = []; let a = 0;
+  for (let i = 1; i <= str.length; i++) if (i === str.length || str[i] !== str[a]) { out.push([str[a], a, i - a]); a = i; }
+  return out;
+}
+const covStat = D.cov.map(s => { let z = 0, g = 0; for (const ch of s[3]) { if (ch === '0') z++; else if (ch === '2') g++; } return [z, g]; });
+function drawCoverage() {
+  const c = S.cov;
+  $('#cf').innerHTML = chips(D.measures.map((m, i) => [i, esc(m)]), c.meas, 'cm') + ' <span class="sm">|</span> ' + chips(GROUPS, c.grp, 'cg')
+    + (c.grp === 'top' ? '' : ` <select id="covprov" aria-label="Province">${opts([['', 'All provinces'], ...PROVS.map(x => [x, x])], c.prov)}</select>`);
+  const all = D.cov.map((s, i) => i)
+    .filter(i => { const s = D.cov[i]; return s[1] === c.meas && grp(locLv(s[0])) === c.grp && (c.grp === 'top' || !c.prov || locProv(s[0]) === c.prov); })
+    .sort((a, b) => sum(covStat[b]) - sum(covStat[a]) || locName(D.cov[a][0]).localeCompare(locName(D.cov[b][0])));
+  const per = 25, pages = Math.max(1, Math.ceil(all.length / per));
+  c.page = Math.min(c.page, pages - 1);
+  const ticks = [];
+  if (D.coverageStart) for (let y = +D.coverageStart.slice(0, 4) + 1; ; y++) {
+    const x = (Date.UTC(y, 0, 1) - W0) / 6048e5; if (x >= NW) break;
+    ticks.push(`<span style="left:${pct(x, NW)}%">${y}</span>`);
+  }
+  $('#axis').innerHTML = `<div></div><div>${ticks.join('')}</div><div></div>`;
+  $('#strips').innerHTML = all.slice(c.page * per, (c.page + 1) * per).map(i => {
+    const s = D.cov[i], [z, g] = covStat[i], len = s[3].length, minw = NW / 180, rs = runs(s[3]);
+    // A missing week is drawn at least minw wide, so one week stays visible on a long axis.
+    const rect = (ch, a, l) => { const w = ch === '1' ? l : Math.max(l, minw), x = s[2] + a - (w - l) / 2; return `<rect class="c${ch}" x="${x}" y="0" width="${w}" height="10"/>`; };
+    const what = r => r[0] === '2' ? '<b style="color:var(--warn)">Was published, not in the latest version:</b>' : '<b>No row in any captured version:</b>';
+    const when = r => r[2] === 1 ? 'week of ' + covDay(s[2] + r[1]) : `${r[2]} weeks, ${covDay(s[2] + r[1])} to ${covDay(s[2] + r[1] + r[2] - 1)}`;
+    const det = i === c.sel ? `<div class="sdet">${rs.filter(r => r[0] !== '1').map(r => `${what(r)} ${when(r)}`).join('<br>') || 'No missing weeks between the first and the last week.'}</div>` : '';
+    return `<button class="srow" type="button" data-i="${i}" aria-pressed="${i === c.sel}"><span class="nm">${esc(locName(s[0]))} <small class="sm">${locSub(s[0])}</small></span>
+      <svg viewBox="0 0 ${NW} 10" preserveAspectRatio="none" role="img" aria-label="${len - z - g} of ${len} weeks published">${rs.filter(r => r[0] === '1').map(r => rect(...r)).join('')}${rs.filter(r => r[0] !== '1').map(r => rect(...r)).join('')}</svg>
+      <span class="st">${z + g ? `<b class="bad">${z + g} missing</b> of ${len} weeks` : `all ${len} weeks`}</span></button>${det}`;
+  }).join('') || '<div class="empty">No series at this level.</div>';
+  $('#spager').innerHTML = all.length > per ? pageLine(all.length, c.page, per, 'series') : `<span>${all.length} series</span>`;
+  drawGone();
+}
+$('#cf').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const c = S.cov;
+  if (b.dataset.cm !== undefined) c.meas = +b.dataset.cm; else c.grp = b.dataset.cg;
+  c.page = 0; c.sel = null; drawCoverage();
+});
+$('#cf').addEventListener('change', e => { if (e.target.id === 'covprov') { S.cov.prov = e.target.value; S.cov.page = 0; drawCoverage(); } });
+$('#strips').addEventListener('click', e => { const b = e.target.closest('.srow'); if (b) { S.cov.sel = S.cov.sel === +b.dataset.i ? null : +b.dataset.i; drawCoverage(); } });
+$('#spager').addEventListener('click', e => { if (e.target.dataset.pg) { S.cov.page += +e.target.dataset.pg; drawCoverage(); } });
+
+// Disappeared rows. D.gone lines are [comparison, place, measure, 1 if a gap, first week, last week, weeks].
+function drawGone() {
+  const g = S.g, G = D.gone, q = g.q.trim().toLowerCase(), byN = Object.fromEntries(D.versions.map(v => [v.n, v]));
+  const gaps = G.filter(r => r[3]), weeks = a => sum(a.map(r => r[6]));
+  $('#gkpis').innerHTML = kpi(weeks(G), 'rows disappeared across all versions') + kpi(gaps.length, `gaps inside a series (${n(weeks(gaps))} weeks)`)
+    + kpi(Math.max(0, ...gaps.map(r => r[6])), 'weeks in the longest gap') + kpi(G.length - gaps.length, `runs at the start or end of a series (${n(weeks(G) - weeks(gaps))} weeks)`);
+  $('#gf').innerHTML = chips([['1', 'Gaps inside a series'], ['0', 'Start or end of a series']], g.kind, 'gk') + ` <input type="search" id="gq" placeholder="Filter by place, province or measure" value="${esc(g.q)}" aria-label="Filter by place, province or measure">`;
+  const rows = G.filter(r => (g.kind === '' || r[3] === +g.kind) && (!q || [locName(r[1]), locProv(r[1]), D.measures[r[2]]].some(x => x.toLowerCase().includes(q))));
+  const per = 20, pages = Math.max(1, Math.ceil(rows.length / per));
+  g.page = Math.min(g.page, pages - 1);
+  $('#gone').innerHTML = '<thead><tr><th scope="col">Place</th><th scope="col">Measure</th><th scope="col">Kind</th><th scope="col" class="num">Weeks missing</th><th scope="col">First missing week</th><th scope="col">Last missing week</th><th scope="col">Disappeared in version</th></tr></thead><tbody>'
+    + (rows.slice(g.page * per, (g.page + 1) * per).map(r => `<tr><td>${esc(locName(r[1]))} <small>${locSub(r[1])}</small></td><td><span class="m">${esc(D.measures[r[2]])}</span></td><td>${r[3] ? 'Gap inside a series' : 'Start or end of a series'}</td>
+      <td class="num"><b>${n(r[6])}</b></td><td>${esc(day(r[4]))}</td><td>${r[6] > 1 ? esc(day(r[5])) : '<span class="sm">same week</span>'}</td><td>${day(byN[r[0]].new)}</td></tr>`).join('') || '<tr><td colspan="7" class="sm">No lines match.</td></tr>') + '</tbody>';
+  $('#gpager').innerHTML = pageLine(rows.length, g.page, per, 'lines');
+}
+$('#gf').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { S.g.kind = S.g.kind === b.dataset.gk ? '' : b.dataset.gk; S.g.page = 0; drawGone(); } });
+$('#gf').addEventListener('input', e => { if (e.target.id === 'gq') { S.g.q = e.target.value; S.g.page = 0; drawGone(); const el = $('#gq'); el.focus(); el.setSelectionRange(S.g.q.length, S.g.q.length); } });
+$('#gpager').addEventListener('click', e => { if (e.target.dataset.pg) { S.g.page += +e.target.dataset.pg; drawGone(); } });
+
+// Method and attribution
+const HOLDS = {
+  all: 'Counts for every comparison, and every changed value above the noise threshold with its old and new value, for every comparison.',
+  main: 'Counts for every comparison, and the old and new value of every weekly average that changed by more than 1%. Smaller and other changes are counted, not listed.',
+  latest: 'Counts for every comparison, and every changed value above the noise threshold with its old and new value for the latest comparison only.',
+};
+$('#fresh').innerHTML = D.freshness.map(x => `<li>${md(x)}</li>`).join('') || '<li>No captures to report on.</li>';
+$('#meth').innerHTML = D.method.map(x => `<li>${md(x)}</li>`).join('');
+$('#holds').textContent = HOLDS[D.values] + ' Values at or below the noise threshold are counted and never listed. The file does not hold unchanged rows or raw files.';
+$('#attr').textContent = D.attribution;
+$('#vers').innerHTML = '<thead><tr><th scope="col" class="num">Version</th><th scope="col">First captured (UTC)</th><th scope="col">SHA-256</th></tr></thead><tbody>'
+  + D.versionList.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.at.replace('T', ' ').replace('Z', ''))}</td><td><code>${esc(x.sha)}</code></td></tr>`).reverse().join('') + '</tbody>';
+$('#asof').textContent = `As of ${day(D.asOf)}`;
+$('#foot').textContent = `Report as of ${D.asOf} (UTC), generated by ${D.generator}. Drainlog is independent and is not affiliated with the Public Health Agency of Canada. Changes are observed differences between captured versions; the report does not say why a value changed.`;
+
+// Tabs and theme
+function show(id) {
+  S.view = id;
+  $$('section.view').forEach(s => s.classList.toggle('on', s.id === id));
+  $$('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === id));
+  if (id === 'changes' && D.versions.length) drawChanges();
+  window.scrollTo(0, 0);
+}
+$$('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
+const setTheme = t => { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark'; };
+setTheme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+$('#theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+// Start
+const qs = new URLSearchParams(location.search);
+if (qs.get('theme')) setTheme(qs.get('theme'));
+if (D.message) { $('#message').hidden = false; $('#message').innerHTML = `<p style="margin:0">${esc(D.message)}</p>`; }
+if (D.versions.length) {
+  $('#pairsel').innerHTML = D.versions.map((v, i) => [i, `${day(v.new)}  compared with  ${day(v.old)}`]).reverse().map(([i, l]) => `<option value="${i}">${l}</option>`).join('');
+  $('#pairsel').onchange = e => setPair(+e.target.value);
+  $('#older').onclick = () => setPair(S.pair - 1);
+  $('#newer').onclick = () => setPair(S.pair + 1);
+  const wanted = +qs.get('pair');
+  if (wanted >= 1 && wanted <= D.versions.length) S.pair = wanted - 1;
+  drawAll();
+} else {
+  $('#pick').hidden = true; $('#overview-body').hidden = true; $('#changes-body').hidden = true;
+  $('#scope').hidden = false; $('#scope').textContent = D.message || 'There is no comparison to show.';
+}
+drawCoverage();
+if (['changes', 'coverage', 'method'].includes(qs.get('view'))) show(qs.get('view'));
+
+// Self-check: open the file with ?selftest=1 to compare what the page shows with its counts.
+if (qs.get('selftest')) {
+  const r = [], ok = (name, c) => r.push((c ? 'PASS ' : 'FAIL ') + name), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const clear = () => Object.assign(S.f, NOFILTER);
+  D.versions.forEach((v, i) => {
+    S.pair = i; clear();
+    const p = P(i), R = p.R, heatRows = sum(v.heat.map(h => sum(h.slice(1))));
+    ok(`comparison ${v.n}: counts agree (${v.f_main} + ${v.f_note} values, ${heatRows} rows)`,
+      sum(v.binsUp) + sum(v.binsDown) + v.fromZero + v.blank === v.f_main && sum(v.binsUp) + v.fromZero === v.ups && sum(v.binsDown) === v.downs && sum(v.noteByField) === v.f_note && heatRows === v.main + v.note && v.ups + v.downs <= v.f_main);
+    if (v.embedded === 'none') { ok(`comparison ${v.n}: no values in this file`, R === null); return; }
+    const m = matches();
+    ok(`comparison ${v.n}: ${m.length} values listed`, m.length === (v.embedded === 'all' ? v.f_main + v.f_note : v.f_main));
+    const up = v.binsUp.map(() => 0), dn = v.binsDown.map(() => 0); let blank = 0, zero = 0, ups = 0, downs = 0, ordered = true, first = -1;
+    const key = j => Number.isNaN(p.chg[j]) ? -1 : Math.abs(p.chg[j]);
+    for (const j of m) {
+      if (j && key(j) > key(j - 1)) ordered = false;
+      if (!R.t[j]) continue;
+      const c = p.chg[j];
+      if (Number.isNaN(c) || c === 0) blank++; else { if (first < 0) first = j; if (!isFinite(c)) zero++; else (c > 0 ? up : dn)[sizeBin(Math.abs(c))]++; }
+      if (p.dir[j] > 0) ups++; else if (p.dir[j] < 0) downs++;
+    }
+    ok(`comparison ${v.n}: size groups and directions recomputed from the values`, same(up, v.binsUp) && same(dn, v.binsDown) && zero === v.fromZero && blank === v.blank && ups === v.ups && downs === v.downs);
+    ok(`comparison ${v.n}: values are stored largest change first`, ordered && m.every((j, k) => j === k));
+    ok(`comparison ${v.n}: largest change named on the Overview is the first one listed`, first < 0 ? v.top === null : v.top !== null && v.top.l === R.l[first] && v.top.old === R.o[first] && v.top.new === R.n[first] && v.top.week === wkText(R.w[first]));
+  });
+  const txt = (c, o, w) => chgTxt(c, o, w).replace(/<[^>]+>/g, '');
+  ok('wording of sizes', same([txt(change('27.4123693552985', '61.5959921413746')), txt(change('61.5959921413746', '27.4123693552985')), txt(change('100', '101.5')), txt(change('100', '100.03')), txt(change('1', '126')), txt(change('4', '0')), txt(change('0', '3')), txt(change('5', ''), '5', ''), txt(change('', '5'), '', '5'), txt(change('5', '<5'), '5', '<5')],
+    ['+125% (2.2×)', '−55.5%', '+1.5%', '+0.03%', '+12,500% (126×)', '−100%', 'from 0', 'now blank', 'was blank', 'not a number']));
+  ok('old and new are shown with enough digits to differ', same(pairSig('27.412369', '27.412371'), ['27.412369', '27.412371']) && same(pairSig('27.4', '61.6'), ['27.4', '61.6']));
+  const li = D.versions.length - 1;
+  if (li >= 0 && D.versions[li].embedded !== 'none' && P(li).N > 10) {
+    S.pair = li; clear(); S.per = 10; S.page = 0; show('changes');
+    const first = $('#list .row').dataset.i;
+    ok('10 rows per page', $$('#list .row').length === 10);
+    $('#pager [data-pg="1"]').click();
+    ok('next page shows other rows', $$('#list .row').length > 0 && $('#list .row').dataset.i !== first);
+    S.f.tier = '1'; S.f.dir = '1'; S.page = 0; drawChanges();
+    const up = matches(); ok(`went up, above 1%: ${up.length}`, up.every(i => P().dir[i] > 0 && P().R.t[i] === 1) && up.length === D.versions[li].ups);
+    if (PROVS.length) { clear(); S.f.prov = PROVS[0]; const pr = matches(); ok(`${PROVS[0]} only: ${pr.length}`, pr.every(i => locProv(P().R.l[i]) === PROVS[0])); }
+    clear(); const all = matches(), txt = csvText(all).trim().split('\n'), body = txt.filter(l => !l.startsWith('#'));
+    ok(`CSV: ${body.length - 1} data lines, ${txt.length - body.length} attribution lines`, body.length - 1 === all.length && txt.length - body.length > 5 && body[0].split(',').length === 13);
+    show('overview'); $('#heat tr.pick-row').click();
+    ok('place table opens All changes for one place', $('#changes').classList.contains('on') && S.f.loc !== '' && matches().every(i => P().R.l[i] === +S.f.loc));
+  }
+  if (D.cov.length) { $('#strips .srow').click(); ok('coverage line opens its dates', !!$('#strips .sdet')); }
+  const gaps = D.gone.filter(g => g[3]).length;
+  S.g.kind = '1'; S.g.page = 0; drawGone(); ok(`gap filter: ${gaps} gaps`, $$('#gone tbody tr').length === Math.max(1, Math.min(20, gaps)));
+  ok(`disappeared rows: ${sum(D.gone.map(g => g[6]))}`, sum(D.gone.map(g => g[6])) === sum(D.versions.map(v => v.missing)));
+  document.body.innerHTML = '<pre id="selftest">' + r.join('\n') + '</pre>';
+}
+</script>
+</body>
+</html>

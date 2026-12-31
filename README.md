@@ -55,6 +55,7 @@ drainlog import-wayback DIR --store STORE    # DIR/{aggregate,trend}/YYYYMMDDHHM
 drainlog import-index INDEX --base DIR --store STORE   # JSON lines: path, dataset, source, captured_at, note
 drainlog load --store STORE --db URL         # or DRAINLOG_DB_URL
 drainlog report --db URL [--as-of YYYY-MM-DD] [--out DIR]   # DIR/report-<as-of>.md
+drainlog report --db URL --format html [--values all|main|latest]   # DIR/report-<as-of>.html
 drainlog captures --db URL [--dataset aggregate|trend]      # capture listing
 drainlog profile FILE...
 ```
@@ -77,6 +78,42 @@ capture manifest in a fixed-width table: aggregate captures show their version n
 captures show `yes` or `no` for whether the capture started a new version.
 
 The first published report is [reports/report-2026-12-29.md](reports/report-2026-12-29.md).
+
+### Interactive HTML report
+
+`drainlog report --format html` writes `report-<as-of>.html`: one self-contained page that opens
+from disk in a browser and loads nothing from the network. It is built from the same marts with
+the same as-of rule, and two runs produce identical bytes. Unlike the Markdown report it covers
+every captured version, each compared with the one captured before it:
+
+- **Overview:** what changed in the selected comparison, a table of all comparisons, the sizes
+  of the changes, and the changes by place and virus measure.
+- **All changes:** every changed value with its old and new value and how far it moved; filters
+  by province, level, place, measure, value, direction and size; pages; a detail panel; a CSV
+  download of the filtered rows with the attribution block on top.
+- **Coverage and missing weeks:** which weeks each series has in the latest version, and the rows
+  that disappeared between versions, with weeks in a row combined into one line.
+- **Method and attribution:** freshness, method and limits, the captured versions with the start
+  of their SHA-256, and the attribution block.
+
+The page counts the size of a change from the old value: `(new - old) / |old|`, so 10 to 25
+reads `+150% (2.5×)`. The marts and the Markdown report use `|new - old| / max(|old|, |new|)`,
+which never exceeds 100%; the groups (above 1%, smaller) come from the marts. The page names `min`
+and `max` "lowest on record" and "highest on record", after PHAC's
+[data dictionary](https://health-infobase.canada.ca/src/data/covidLive/wastewater/covid19-wastewater-data-dictionary-en.csv).
+
+`--values` sets which old and new values the file holds. Counts are always complete, and values
+at or below the noise threshold are counted, never listed.
+
+| `--values` | The file holds | Size on the local data (16 comparisons) |
+| :--------- | :------------- | :-------------------------------------- |
+| `all` (default) | every changed value of every comparison | 7.7 MB (1.0 MB gzipped) |
+| `main` | weekly averages that changed by more than 1% | 1.7 MB (0.5 MB gzipped) |
+| `latest` | every changed value of the latest comparison; counts for the older ones | 0.2 MB |
+
+Opening the file with `?selftest=1` added to its address runs the page's own check: it compares
+what the page lists with the counts it was given and prints PASS or FAIL lines. The HTML report
+is written to `reports/local/` and is not committed.
 
 ## Daily run (Airflow)
 

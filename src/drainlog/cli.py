@@ -106,14 +106,34 @@ def report(
         ),
     ] = None,
     out: Annotated[Path, typer.Option("--out", help="Output directory.")] = Path("reports/local"),
+    output_format: Annotated[
+        Literal["md", "html"],
+        typer.Option(
+            "--format",
+            help="md: the Markdown report. html: the interactive report, one self-contained file.",
+        ),
+    ] = "md",
+    values: Annotated[
+        Literal["all", "main", "latest"],
+        typer.Option(
+            "--values",
+            help="HTML only: which old and new values the file holds. all: every changed value "
+            "of every comparison. main: weekly averages that changed by more than 1%. "
+            "latest: every changed value of the latest comparison, counts for the older ones.",
+        ),
+    ] = "all",
 ) -> None:
-    """Write the Markdown data-quality report for one as-of date."""
+    """Write the data-quality report for one as-of date, as Markdown or as an HTML page."""
     import psycopg
 
     from drainlog.report import ReportError, write_report
+    from drainlog.report_html import write_html_report
 
     try:
-        path = write_report(db, as_of, out)
+        if output_format == "html":
+            path = write_html_report(db, as_of, out, values)
+        else:
+            path = write_report(db, as_of, out)
     except (ReportError, psycopg.Error, OSError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(1) from exc

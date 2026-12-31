@@ -78,11 +78,15 @@ Files: `docs/g1-licence-review.md`, `DATA_LICENSE.md` (draft).
 - This is research, not legal advice. Do not state certainty the sources do not give.
 - **Gate:** nothing derived from PHAC data is committed until the owner writes "APPROVED: G1". The owner decides the scope (a, b, c).
 
-## T6. HTML report and public sample (after T2)
-Files: `src/drainlog/report.py`, `src/drainlog/templates/`, `tests/`, `reports/` (only after G1), `README.md`.
-- Same data object as the Markdown report; one self-contained file, no external scripts, fonts or trackers; escaped values; deterministic; readable on a phone; accessible tables.
-- Accept: golden test; every number equals the Markdown report's; until G1, samples use synthetic data and say so on the page.
-- GitHub shows HTML files as source. Hosting it (GitHub Pages) is a separate publication decision.
+## T6. Interactive HTML report (after T2)
+Files: `src/drainlog/report_html.py`, `src/drainlog/templates/`, `src/drainlog/cli.py`, `tests/`, `docs/g1-licence-review.md`, `docs/backlog.md`, `README.md`.
+- Owner decision 2026-12-30: the HTML report is the main product. It is built from the dbt marts, not from the Markdown report, and covers every captured version, not only the latest pair. The Markdown report stays as it is for now.
+- `drainlog report --format html` writes one self-contained file: no external scripts, fonts or trackers and no network requests; escaped values; deterministic; readable on a phone; accessible tables.
+- Four views: overview; all changes, with filters, pages, a detail panel and a CSV download that carries the attribution block; coverage and missing weeks; method and attribution.
+- Owner decision 2026-12-31: the page counts the size of a change from the old value, `(new - old) / |old|`. The marts keep `|new-old| / max(|old|,|new|)` and the tiers (T1); aligning them is a backlog item.
+- `--values all|main|latest` sets which old and new values the file holds; `all` is the default. Counts are always complete. Values at or below the noise threshold are counted and never listed.
+- Accept: golden test on synthetic data; two runs are byte-identical; every count equals the marts and, for the latest pair, the Markdown report; the page's own check (`?selftest=1`) passes on the real data; the Markdown report is unchanged.
+- The file is written to `reports/local/` and is not committed. GitHub shows HTML files as source; hosting it (GitHub Pages) is a separate publication decision.
 
 ## T7. Scheduled collector
 Ask first: private companion repo name, how the token is created and stored (owner does this), schedule, and what the public metadata commit contains.

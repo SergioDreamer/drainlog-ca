@@ -16,4 +16,19 @@
 - Current-versus-historical level comparisons: not planned; this is virus-level interpretation, a stated non-goal.
 - V2.5 if setup deferral is triggered: Grafana first, then SeaweedFS; neither component is permanently cut.
 - Multi-architecture image (add linux/arm64): the CI image is linux/amd64 only; local Kubernetes on an Apple Silicon machine needs arm64 or a locally built image (V2).
+- HTML report: compare any two captured versions, not only neighbours (needs a model for non-neighbouring pairs).
+- HTML report: one data file per comparison, loaded on demand, instead of one large file (needs hosting; a page opened from disk cannot load other files).
+- HTML report: chart of one series over time with its observed changes marked.
+- HTML report: map of changes by province.
+- HTML report: a link that remembers the open view and filters.
+- HTML report: run the page's own check (`?selftest=1`) in CI with a headless browser.
+- HTML report: the daily DAG also writes the HTML report.
+- HTML report: host the page (GitHub Pages or other) so it opens from a link on a phone; a separate publication decision.
+- Markdown report: retire or reduce it to a short summary once the HTML report is hosted.
+- Marts: count relative difference from the old value, as the HTML page does (changes `marts.revisions`, the 1% boundary, pinned numbers and the Markdown report; needs a plan task).
+- HTML report: show the unit of the weekly average once it is confirmed from a PHAC source.
+- HTML report: collapse the lowest and highest on record to one line per series and week of the year.
+- HTML report: place and measure table that can count only the weekly averages above 1%.
+- HTML report: some weekly averages repeat across many places (in the current version one `fluB` value is in 7,806 rows of 67 locations) and the largest percentage changes start from such a value; find PHAC's meaning for them, then mark them on the page.
+- Read-only API over the marts (`drainlog serve`, a compose service) with paging, filters and CSV/JSON extracts; the report page reads from it when served and from the embedded data when opened as a file (proposed plan task after `drainlog trace`).
 - `drainlog trace` (proposed V1 task after T6): follow one key through raw rows, versions and revisions to the report line; public examples use a synthetic key.

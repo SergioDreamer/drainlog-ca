@@ -1,5 +1,47 @@
 # Changelog
 
+## V1 (HTML report), 2026-12
+
+- `drainlog report --format html` (`src/drainlog/report_html.py`, page in
+  `src/drainlog/templates/report.html`): one self-contained interactive page built from the dbt
+  marts, with four views: overview, all changes, coverage and missing weeks, method and
+  attribution. It covers every captured version, each compared with the one before it. No
+  external scripts, fonts or requests; all text is escaped; two runs are byte-identical.
+- `--values all|main|latest` sets which old and new values the file holds (default `all`). Counts
+  are always complete; values at or below the noise threshold are counted, never listed. The
+  values of a comparison are read by the page only when that comparison is opened.
+- The page counts the size of a change from the old value, `(new - old) / |old|` (owner decision
+  2026-12-31), and shows it as a percentage, with the multiple from 2× up, for example
+  `+150% (2.5×)` for 10 to 25. A value that was 0 reads "from 0"; a value that became blank reads "now blank".
+  The bar beside it runs left for a decrease and right for an increase; a full half is 100% and a
+  cut bar is more than doubled. The size chart, the size filter, the detail panel and the CSV
+  column `percent_change_from_old` use the same measure.
+- The page names `min` and `max` "lowest on record" and "highest on record": PHAC's data
+  dictionary describes them as the lowest and highest weekly average recorded over the years for
+  the same epidemiological week. In the local data every week of the year with more than one year
+  (18,240 of them) carries one `min` and one `max` on all its rows, equal to the lowest and highest
+  weekly average among them.
+- The Markdown report and the dbt models are unchanged; `--format md` is the default.
+- Owner decisions 2026-12-30: the HTML report is the main product and is not derived from the
+  Markdown report; G1 scope (b) covers every changed field of a version pair, shown with paging
+  and filters (`docs/g1-licence-review.md`, section 4); `docs/03-v1-plan.md` T6 is updated.
+- Local compose data as of 2026-12-29: 16 comparisons, 147,595 changed values above the noise
+  threshold (29,979 weekly averages above 1%, 117,616 smaller or other), 453,045 at or below it;
+  1,323 disappeared rows in 93 runs, of which 48 are gaps inside a series (92 weeks). The latest
+  comparison shows the same counts as the Markdown report (680 rows, 747 values: 113 and 634).
+  The page's own check passes on all three `--values` settings (91, 91 and 46 checks).
+  `make lint test`: 69 passed, 15 skipped. The HTML file is not committed.
+- Difference recorded, nothing tuned: the page counts 71 places with a change in the latest
+  comparison and the Markdown matrix lists 55 locations: the page counts a location with a site
+  and the same location without one as two places, the matrix groups by location name.
+- Difference recorded, nothing tuned: the marts measure a change against the larger of the two
+  values and the page against the old one. A change from 10 to 25 is 60% in the marts and the
+  Markdown report and +150% on the page, and 16 weekly averages in the smaller group (comparison 1: 11; comparison 4: 5) show between +1.00% and +1.01% on the
+  page. Aligning the marts is a backlog item.
+- In the latest comparison the 375 changed `max` values sit in 102 series and weeks of the year,
+  and the 253 changed `min` values in 83, because these two values repeat on the rows of every
+  year.
+
 ## V1 (scheduled collector, finding only), 2026-12
 
 - Stopgap schedule checked through the GitHub API (recorded in `docs/STATE.md`): the workflow is

@@ -1,0 +1,438 @@
+{
+ "meta": {
+  "asOf": "2025-06-04",
+  "generator": "drainlog 0.1.0",
+  "values": "all",
+  "message": "",
+  "measures": [
+   "covN2"
+  ],
+  "fields": [
+   "w_avg",
+   "min",
+   "max",
+   "populationcoverage"
+  ],
+  "sizeEdges": [
+   0.05,
+   0.1,
+   0.25,
+   0.5,
+   1.0,
+   9.0
+  ],
+  "weeks": [
+   "2025-01-26",
+   "2025-01-12",
+   "2025-01-05",
+   "2025-02-02",
+   "2025-04-06"
+  ],
+  "locs": [
+   [
+    "Testville",
+    0,
+    "",
+    "Country",
+    ""
+   ],
+   [
+    "Testville",
+    1,
+    "",
+    "Site",
+    "SiteA"
+   ]
+  ],
+  "versions": [
+   {
+    "n": 1,
+    "old": "2025-06-01T00:00:00Z",
+    "new": "2025-06-03T00:00:00Z",
+    "added": 4,
+    "missing": 5,
+    "revised": 6,
+    "unchanged": 2,
+    "main": 2,
+    "note": 3,
+    "noise": 1,
+    "f_main": 2,
+    "f_note": 6,
+    "f_noise": 1,
+    "embedded": "all",
+    "binsUp": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "binsDown": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fromZero": 0,
+    "blank": 1,
+    "noteByField": [
+     1,
+     2,
+     1,
+     2
+    ],
+    "ups": 1,
+    "downs": 0,
+    "top": {
+     "l": 1,
+     "m": 0,
+     "week": "2025-01-12",
+     "old": "100",
+     "new": "102",
+     "dir": 1
+    },
+    "heat": [
+     [
+      1,
+      5
+     ]
+    ]
+   },
+   {
+    "n": 2,
+    "old": "2025-06-03T00:00:00Z",
+    "new": "2025-06-04T00:00:00Z",
+    "added": 5,
+    "missing": 4,
+    "revised": 6,
+    "unchanged": 2,
+    "main": 2,
+    "note": 3,
+    "noise": 1,
+    "f_main": 2,
+    "f_note": 6,
+    "f_noise": 1,
+    "embedded": "all",
+    "binsUp": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "binsDown": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fromZero": 0,
+    "blank": 1,
+    "noteByField": [
+     1,
+     2,
+     1,
+     2
+    ],
+    "ups": 0,
+    "downs": 1,
+    "top": {
+     "l": 1,
+     "m": 0,
+     "week": "2025-01-12",
+     "old": "102",
+     "new": "100",
+     "dir": -1
+    },
+    "heat": [
+     [
+      1,
+      5
+     ]
+    ]
+   }
+  ],
+  "firstVersion": "2025-06-01T00:00:00Z",
+  "versionList": [
+   {
+    "at": "2025-06-01T00:00:00Z",
+    "sha": "aaaaaaaaaaaa"
+   },
+   {
+    "at": "2025-06-03T00:00:00Z",
+    "sha": "bbbbbbbbbbbb"
+   },
+   {
+    "at": "2025-06-04T00:00:00Z",
+    "sha": "aaaaaaaaaaaa"
+   }
+  ],
+  "coverageStart": "2024-12-29",
+  "cov": [
+   [
+    0,
+    0,
+    7,
+    "1"
+   ],
+   [
+    1,
+    0,
+    0,
+    "111111112211121"
+   ]
+  ],
+  "gone": [
+   [
+    2,
+    1,
+    0,
+    1,
+    "2025-02-23",
+    "2025-03-02",
+    2
+   ],
+   [
+    2,
+    1,
+    0,
+    1,
+    "2025-03-30",
+    "2025-03-30",
+    1
+   ],
+   [
+    2,
+    1,
+    0,
+    0,
+    "2025-04-13",
+    "2025-04-13",
+    1
+   ],
+   [
+    1,
+    1,
+    0,
+    0,
+    "2024-12-29",
+    "2024-12-29",
+    1
+   ],
+   [
+    1,
+    1,
+    0,
+    1,
+    "2025-02-09",
+    "2025-02-09",
+    1
+   ],
+   [
+    1,
+    1,
+    0,
+    1,
+    "2025-03-09",
+    "2025-03-23",
+    3
+   ]
+  ],
+  "freshness": [
+   "**Last successful aggregate capture:** 2025-06-04T00:00:00Z.",
+   "**Last new content:** 2025-06-04T00:00:00Z; first captured on 2025-06-04.",
+   "**Days since new content:** 0 (not stale; the threshold is more than 10 days).",
+   "**Newest week in the latest version:** 2025-04-06 (59 days before the as-of date; that week ended 2025-04-12, 53 days before).",
+   "**Capture frequency:** this depends on how often Drainlog captured the file. A gap in captures is not evidence that PHAC did not publish."
+  ],
+  "method": [
+   "**Version:** one distinct published file content in capture order. Repeated captures of identical bytes collapse into one version; a reversion (A, B, A) is a new version. Neighbouring versions are compared.",
+   "**Key:** (Location, site, weekstart, measureid), trimmed. Values are trimmed; numbers are compared exactly as numeric (`11` = `11.0`); non-numbers as text.",
+   "**Size of a change:** counted from the old value, (new - old) / old. A value that doubled shows +100% and one that halved shows −50%. When the new value is at least twice the old one, the page also says how many times the old value it is. A change from 0 has no percentage. Equal values are not a change.",
+   "**Groups:** a weekly average is in the group above 1% when the difference is more than 1% of the larger of the old and new value, or when one side is blank or not a number. An increase of between 1.00% and 1.01% of the old value is therefore in the smaller group. Changes of one part in a million or less are counted, not listed.",
+   "**Lowest and highest on record:** PHAC's data dictionary describes `min` and `max` as the lowest and highest weekly average recorded over the years for the same epidemiological week. They repeat on the rows of every year for that week, so one new weekly average can change them on several rows.",
+   "**Observed changes, not confirmed corrections.** The report does not assign causes, give health advice or interpret virus levels.",
+   "**Trend is staging only.** No key is proven, so trend rows are not compared.",
+   "**Capture frequency:** freshness depends on how often Drainlog captured the file. A gap in captures is not evidence that PHAC did not publish.",
+   "**No raw files.** The report reads the database, not the CSV files, and does not reproduce raw files or full row sets. It publishes counts and selected old/new values under G1 scopes (a) and (b).",
+   "**As-of cutoff:** only captures before the end of the as-of date (UTC) are used. The session time zone does not affect the cutoff."
+  ],
+  "attribution": "Source and attribution\nData source: National Wastewater Monitoring of Pathogens (NWMP): Respiratory virus activity\nAuthor: Public Health Agency of Canada\nOriginal files: wastewater_aggregate.csv and wastewater_trend.csv\n  https://health-infobase.canada.ca/src/data/wastewater/wastewater_aggregate.csv\n  https://health-infobase.canada.ca/src/data/wastewater/wastewater_trend.csv\nThis report reproduces material from the version available at those URLs.\nCaptures used: wastewater_aggregate 2025-06-01T00:00:00Z SHA-256 aaaaaaaaaaaa\nCaptures used: wastewater_aggregate 2025-06-04T00:00:00Z SHA-256 aaaaaaaaaaaa\n  and the 1 version captured between these two\nReproduced for non-commercial purposes under the Government of Canada Terms and\nConditions (https://www.canada.ca/en/transparency/terms.html). The Open Government\nLicence - Canada v2.0 is not identified as applying to these two files.\nDrainlog is independent. It is not affiliated with, endorsed by, or produced by the\nPublic Health Agency of Canada or the Government of Canada."
+ },
+ "rows": {
+  "1": {
+   "l": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "w": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "m": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "f": [
+    1,
+    0,
+    0,
+    3,
+    2,
+    1,
+    3,
+    0
+   ],
+   "o": [
+    "50",
+    "100",
+    "99",
+    "0.5",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "n": [
+    "60",
+    "102",
+    "100",
+    "",
+    "9",
+    "1",
+    "0.5",
+    "5"
+   ],
+   "t": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "h": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "2": {
+   "l": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "w": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    4,
+    4,
+    4
+   ],
+   "m": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "f": [
+    1,
+    0,
+    0,
+    3,
+    2,
+    1,
+    3,
+    0
+   ],
+   "o": [
+    "60",
+    "102",
+    "100",
+    "",
+    "9",
+    "1",
+    "0.5",
+    "5"
+   ],
+   "n": [
+    "50",
+    "100",
+    "99",
+    "0.5",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "t": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "h": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  }
+ }
+}
