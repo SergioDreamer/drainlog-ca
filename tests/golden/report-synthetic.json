@@ -262,6 +262,7 @@
    "**Groups:** a weekly average is in the group above 1% when the difference is more than 1% of the larger of the old and new value, or when one side is blank or not a number. An increase of between 1.00% and 1.01% of the old value is therefore in the smaller group. Changes of one part in a million or less are counted, not listed.",
    "**Lowest and highest on record:** PHAC's data dictionary describes `min` and `max` as the lowest and highest weekly average recorded over the years for the same epidemiological week. They repeat on the rows of every year for that week, so one new weekly average can change them on several rows.",
    "**Observed changes, not confirmed corrections.** The report does not assign causes, give health advice or interpret virus levels.",
+   "**PHAC's own list:** PHAC publishes a dated [list of data changes](https://health-infobase.canada.ca/wastewater/technical-notes.html) that explains some of its changes. This report does not match its findings against that list.",
    "**Trend is staging only.** No key is proven, so trend rows are not compared.",
    "**Capture frequency:** freshness depends on how often Drainlog captured the file. A gap in captures is not evidence that PHAC did not publish.",
    "**No raw files.** The report reads the database, not the CSV files, and does not reproduce raw files or full row sets. It publishes counts and selected old/new values under G1 scopes (a) and (b).",

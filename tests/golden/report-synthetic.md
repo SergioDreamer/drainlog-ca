@@ -107,6 +107,7 @@ Noise-tier changes: 1 (excluded from findings).
 - **Relative difference:** |new - old| / max(|old|, |new|). Equal values are not a change.
 - **Tiers:** noise ≤ 0.000001; main = `w_avg` above 0.01 or a blank or non-numeric `w_avg`; everything else, including exactly 1%, is note.
 - **Observed changes, not confirmed corrections.** The report does not assign causes, give health advice or interpret virus levels.
+- **PHAC's own list:** PHAC publishes a dated [list of data changes](https://health-infobase.canada.ca/wastewater/technical-notes.html) that explains some of its changes. This report does not match its findings against that list.
 - **Trend is staging only.** No key is proven, so trend rows are not compared.
 - **Capture frequency:** freshness depends on how often Drainlog captured the file. A gap in captures is not evidence that PHAC did not publish.
 - **No raw files.** The report reads the database, not the CSV files, and does not reproduce raw files or full row sets. It publishes counts and selected old/new values under G1 scopes (a) and (b).

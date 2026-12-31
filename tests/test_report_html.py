@@ -41,8 +41,10 @@ needs_dbt = pytest.mark.skipif(
 GOLDEN = Path(__file__).parent / "golden" / "report-synthetic.json"
 runner = CliRunner()
 
-# The attribution block names these three addresses. The page must contain no other address.
+# The attribution block names three addresses and the method notes name one. The page must
+# contain no other address.
 ALLOWED_URLS = {
+    "https://health-infobase.canada.ca/wastewater/technical-notes.html",
     "https://health-infobase.canada.ca/src/data/wastewater/wastewater_aggregate.csv",
     "https://health-infobase.canada.ca/src/data/wastewater/wastewater_trend.csv",
     "https://www.canada.ca/en/transparency/terms.html",
