@@ -23,7 +23,6 @@
 - HTML report: a link that remembers the open view and filters.
 - HTML report: run the page's own check (`?selftest=1`) in CI with a headless browser.
 - HTML report: the daily DAG also writes the HTML report.
-- HTML report: host the page (GitHub Pages or other) so it opens from a link on a phone; a separate publication decision.
 - Markdown report: retire or reduce it to a short summary once the HTML report is hosted.
 - Marts: count relative difference from the old value, as the HTML page does (changes `marts.revisions`, the 1% boundary, pinned numbers and the Markdown report; needs a plan task).
 - HTML report: show the unit of the weekly average once it is confirmed from a PHAC source.

@@ -21,11 +21,12 @@
 - **T6 HTML report (2026-12-31):** built. `drainlog report --format html` writes one self-contained
   interactive page that covers every captured version. What was built, the numbers and the checks:
   `CHANGELOG.md`, "V1 (HTML report)". How to use it: `README.md`, "Interactive HTML report". The
-  HTML file is not committed; hosting it is a separate decision (`docs/backlog.md`).
-- **T7 scheduled collector (2026-12-31):** built, not running yet. Two workflows and two commands;
-  what was built and checked: `CHANGELOG.md`, "V1 (scheduled collector)". Next steps are the
-  owner's: push, first public run, create the private repository (`README.md`, "Scheduled
-  collection"). Then the 7-day acceptance in `docs/03-v1-plan.md`, T7. The stopgap keeps running.
+  HTML file is not committed to `main`; it is published by hand (`README.md`, "Published page").
+- **T7 scheduled collector (2026-12-31):** running. What was built and checked: `CHANGELOG.md`,
+  "V1 (scheduled collector)". Both workflows passed their first run on GitHub, started by hand:
+  public run 53034552654, private run 53034761872 in `drainlog-ca-store`, with the image of commit
+  `4d78f2e`. Both recorded the same SHA-256 for each file. No scheduled run has been seen yet. The
+  7-day acceptance (`docs/03-v1-plan.md`, T7) counts from 2027-01-01 UTC; the stopgap keeps running.
 - **Code licence (2026-12-29):** the code is licensed under the Apache License 2.0 in `LICENSE`: the
   ASF text verbatim except the appendix copyright line, `Copyright 2026 Serhii Zamrii`. `pyproject.toml`
   declares `license = "Apache-2.0"`, the Dockerfile copies `LICENSE` into the image, and `README.md` and

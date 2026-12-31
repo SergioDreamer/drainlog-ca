@@ -86,7 +86,7 @@ Files: `src/drainlog/report_html.py`, `src/drainlog/templates/`, `src/drainlog/c
 - Owner decision 2026-12-31: the page counts the size of a change from the old value, `(new - old) / |old|`. The marts keep `|new-old| / max(|old|,|new|)` and the tiers (T1); aligning them is a backlog item.
 - `--values all|main|latest` sets which old and new values the file holds; `all` is the default. Counts are always complete. Values at or below the noise threshold are counted and never listed.
 - Accept: golden test on synthetic data; two runs are byte-identical; every count equals the marts and, for the latest pair, the Markdown report; the page's own check (`?selftest=1`) passes on the real data; the Markdown report is unchanged.
-- The file is written to `reports/local/` and is not committed. GitHub shows HTML files as source; hosting it (GitHub Pages) is a separate publication decision.
+- The file is written to `reports/local/` and is not committed. GitHub shows HTML files as source, so the page is hosted on GitHub Pages from the branch `gh-pages`, published by hand (`README.md`, "Published page").
 
 ## T7. Scheduled collector
 Files: `src/drainlog/metadata.py`, `src/drainlog/cli.py`, `.github/workflows/collect-metadata.yml`, `deploy/collector/collect.yml`, `tests/`, `README.md`, `docs/backlog.md`.

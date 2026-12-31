@@ -1,4 +1,4 @@
-.PHONY: build lock lint test test-integration dbt up down \
+.PHONY: build lock lint test test-integration dbt up down publish-report \
 	airflow-up airflow-down airflow-test airflow-seed airflow-reports
 
 TEST_IMAGE ?= drainlog:test
@@ -37,6 +37,10 @@ test-integration: up
 dbt: up
 	docker build -q --target test -t $(TEST_IMAGE) .
 	docker run --rm --network drainlog_default $(TEST_IMAGE) dbt build --project-dir /app/dbt
+
+# Publish one HTML report on GitHub Pages (branch gh-pages). This makes the file public.
+publish-report:
+	deploy/pages/publish.sh "$(FILE)"
 
 up:
 	docker compose up -d --wait

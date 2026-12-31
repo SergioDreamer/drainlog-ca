@@ -1,5 +1,16 @@
 # Changelog
 
+## V1 (published page), 2026-12
+
+- `make publish-report FILE=...` (`deploy/pages/publish.sh`): publishes one HTML report on GitHub
+  Pages. How it works and the setup: `README.md`, "Published page".
+- Both reports link PHAC's own list of data changes and say that the findings are not matched
+  against it. `reports/report-2026-12-29.md` was regenerated; only that line was added.
+- On a phone the method view no longer scrolls sideways.
+- Local checks: `make lint` clean; `make test` 89 passed, 15 skipped; the page's own check 91 PASS,
+  0 FAIL, served over HTTP from a subfolder as on GitHub Pages; the publishing script against a
+  local Git remote, 16 of 16 checks.
+
 ## V1 (scheduled collector), 2026-12
 
 - `drainlog fetch-metadata --log FILE` (`src/drainlog/metadata.py`): fetches both files into a

@@ -115,7 +115,22 @@ at or below the noise threshold are counted, never listed.
 
 Opening the file with `?selftest=1` added to its address runs the page's own check: it compares
 what the page lists with the counts it was given and prints PASS or FAIL lines. The HTML report
-is written to `reports/local/` and is not committed.
+is written to `reports/local/` and is not committed to `main`.
+
+### Published page
+
+One HTML report is public at <https://sergiodreamer.github.io/drainlog-ca/> (GitHub Pages). It is a
+fixed copy as of the date shown at the top, updated by hand:
+
+```bash
+make publish-report FILE=reports/local/report-YYYY-MM-DD.html
+```
+
+This runs [deploy/pages/publish.sh](deploy/pages/publish.sh), which pushes the page as the only
+commit of the branch `gh-pages`, so old copies do not add up. It refuses a file without the
+attribution block and a `gh-pages` branch it did not make. CI does not build the page, because the
+captured PHAC files are not in this repository. Setup, once: Settings → Pages → Deploy from a
+branch → `gh-pages`, `/ (root)`.
 
 ## Daily run (Airflow)
 
