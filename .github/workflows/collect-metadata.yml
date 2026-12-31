@@ -1,0 +1,91 @@
+name: collect-metadata
+
+# Fetches both PHAC files twice a day and commits one metadata line per file to the `metadata`
+# branch. The files themselves are discarded: no PHAC data is written to this repository.
+on:
+  schedule:
+    - cron: "47 9,21 * * *" # UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-metadata
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.repository == 'SergioDreamer/drainlog-ca' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # to push the metadata branch
+    env:
+      BRANCH: metadata
+      LOG: metadata/fetch-log.jsonl
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build runtime image
+        run: make build REVISION="$GITHUB_SHA"
+
+      # A separate clone, so the code checkout is never on the branch that gets pushed. Only
+      # "branch not found" (exit 2) starts a new branch; any other error stops the run.
+      - name: Get the metadata branch
+        id: branch
+        run: |
+          work="$RUNNER_TEMP/metadata-branch"
+          git init --quiet --initial-branch "$BRANCH" "$work"
+          cd "$work"
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          code=0
+          git ls-remote --exit-code --heads origin "refs/heads/$BRANCH" || code=$?
+          if [ "$code" -eq 0 ]; then
+            git fetch --quiet --depth 1 origin "refs/heads/$BRANCH"
+            git reset --quiet --hard FETCH_HEAD
+          elif [ "$code" -ne 2 ]; then
+            exit "$code"
+          fi
+          mkdir -p "$(dirname "$LOG")"
+
+      # The container sees the log directory only: no checkout, no token.
+      - name: Fetch and log the metadata
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$RUNNER_TEMP/metadata-branch/$(dirname "$LOG"):/log" \
+            drainlog:dev fetch-metadata --log "/log/$(basename "$LOG")"
+
+      # Also after a failed fetch, so that the failure is in the log.
+      - name: Commit the metadata
+        if: ${{ !cancelled() && steps.branch.outcome == 'success' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/metadata-branch"
+          if [ ! -f "$LOG" ]; then
+            echo "No log was written."
+            exit 0
+          fi
+          git add -- "$LOG"
+          if [ "$(git ls-files)" != "$LOG" ]; then
+            echo "::error::The metadata branch may hold only $LOG."
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "metadata: fetch $(date -u +%Y-%m-%dT%H:%MZ)"
+          # The helper reads the token from the environment, so it is in no file or argument.
+          # shellcheck disable=SC2016
+          git config credential.helper \
+            '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
+          git push origin "HEAD:refs/heads/$BRANCH" || {
+            sleep 15
+            git pull --quiet --rebase origin "$BRANCH"
+            git push origin "HEAD:refs/heads/$BRANCH"
+          }

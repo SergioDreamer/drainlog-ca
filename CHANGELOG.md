@@ -1,5 +1,22 @@
 # Changelog
 
+## V1 (scheduled collector), 2026-12
+
+- `drainlog fetch-metadata --log FILE` (`src/drainlog/metadata.py`): fetches both files into a
+  temporary directory, appends one JSON line per file with the outcome, SHA-256, size and four
+  response headers, and discards the files. `new_content` compares with the last accepted file.
+  `error` keeps the kind of failure only, because the full message can quote bytes from the server.
+- `drainlog check-fresh --log FILE --max-age-hours 60`: exit 1 if the last successful fetch of
+  either dataset is older. Failed fetches do not count. It also reads a store's `fetch-log.jsonl`.
+- `.github/workflows/collect-metadata.yml` (public, metadata only) and
+  `deploy/collector/collect.yml` (template for the private repository, raw files). How they work and
+  the setup: `README.md`, "Scheduled collection". Decisions and acceptance: `docs/03-v1-plan.md`, T7.
+- Local checks: `make lint` clean; `make test` 89 passed, 15 skipped; actionlint 1.7.12 reports
+  nothing. The shell steps of both workflows were run against local Git remotes, 10 of 10 checks:
+  first run, unchanged files, rejected response, no network, unreachable remote, a push refused
+  once, only the log on the branch, raw files committed, old public log, public repository refused.
+- Not yet run: either workflow on GitHub, and the 7-day acceptance.
+
 ## V1 (HTML report), 2026-12
 
 - `drainlog report --format html` (`src/drainlog/report_html.py`, page in

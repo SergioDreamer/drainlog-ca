@@ -32,3 +32,5 @@
 - HTML report: some weekly averages repeat across many places (in the current version one `fluB` value is in 7,806 rows of 67 locations) and the largest percentage changes start from such a value; find PHAC's meaning for them, then mark them on the page.
 - Read-only API over the marts (`drainlog serve`, a compose service) with paging, filters and CSV/JSON extracts; the report page reads from it when served and from the embedded data when opened as a file (proposed plan task after `drainlog trace`).
 - `drainlog trace` (proposed V1 task after T6): follow one key through raw rows, versions and revisions to the report line; public examples use a synthetic key.
+- Collector: alert when the private workflow stops running, for example a step in `drainlog_daily` that runs `drainlog check-fresh` on the private fetch log.
+- `drainlog fetch`: after a rejected 200 response the next request sends that response's validators, so a 304 would be logged as a success. Use the validators of the last accepted file only.

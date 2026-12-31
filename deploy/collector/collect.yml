@@ -1,0 +1,77 @@
+name: collect
+
+# Template for the PRIVATE repository that stores the raw PHAC files. It does not run from this
+# path. Setup: README.md of drainlog-ca, "Scheduled collection". Never use it in a public
+# repository: it commits raw PHAC files.
+on:
+  schedule:
+    - cron: "17 9,21 * * *" # UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # to push the store to this repository
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+env:
+  # Replace with the digest of an image that has the `check-fresh` command.
+  IMAGE: ghcr.io/sergiodreamer/drainlog-ca@sha256:REPLACE_WITH_DIGEST
+  PUBLIC_LOG: https://raw.githubusercontent.com/SergioDreamer/drainlog-ca/metadata/metadata/fetch-log.jsonl
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Raw PHAC files must not be published, so a public repository stops here.
+      - name: Stop unless this repository is private
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          private="$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)"
+          if [ "$private" != "true" ]; then
+            echo "::error::This workflow stores raw files and runs only in a private repository."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pull the project image
+        run: docker pull --quiet "$IMAGE"
+
+      # The container sees the store directory only: no checkout, no token.
+      - name: Fetch into the store
+        id: fetch
+        run: |
+          mkdir -p store
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/store:/store" \
+            "$IMAGE" fetch --store /store
+
+      # Also after a failed fetch, so that the failure is in the fetch log.
+      - name: Commit the store
+        if: ${{ !cancelled() && steps.fetch.outcome != 'skipped' }}
+        run: |
+          git add -- store
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "store: fetch $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push || {
+            sleep 15
+            git pull --quiet --rebase
+            git push
+          }
+
+      # The public workflow cannot report that its own runs stopped, so this one checks it.
+      - name: Check that the public metadata log is fresh
+        if: ${{ !cancelled() && steps.fetch.outcome != 'skipped' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/public"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$RUNNER_TEMP/public/fetch-log.jsonl" "$PUBLIC_LOG"
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -v "$RUNNER_TEMP/public:/public:ro" \
+            "$IMAGE" check-fresh --log /public/fetch-log.jsonl --max-age-hours 60

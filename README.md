@@ -54,6 +54,8 @@ drainlog fetch --store STORE                 # download both CSVs
 drainlog import-wayback DIR --store STORE    # DIR/{aggregate,trend}/YYYYMMDDHHMMSS.csv
 drainlog import-index INDEX --base DIR --store STORE   # JSON lines: path, dataset, source, captured_at, note
 drainlog load --store STORE --db URL         # or DRAINLOG_DB_URL
+drainlog fetch-metadata --log FILE           # fetch, log metadata only, discard the files
+drainlog check-fresh --log FILE [--max-age-hours 60]   # exit 1 if the last success is older
 drainlog report --db URL [--as-of YYYY-MM-DD] [--out DIR]   # DIR/report-<as-of>.md
 drainlog report --db URL --format html [--values all|main|latest]   # DIR/report-<as-of>.html
 drainlog captures --db URL [--dataset aggregate|trend]      # capture listing
@@ -147,6 +149,31 @@ Steps that use the database share a one-slot pool, so the runs of a backfill tak
 step is retried twice, five minutes apart. The store and the reports are named volumes
 (`drainlog_store`, `drainlog_reports`); Airflow's metadata is a separate `airflow` database on
 the same PostgreSQL server.
+
+## Scheduled collection
+
+Two GitHub Actions workflows fetch both files twice a day. Each writes only to its own repository,
+so neither needs a personal token.
+
+| Workflow | Runs in | Saves |
+| :------- | :------ | :---- |
+| `.github/workflows/collect-metadata.yml` | this repository | one metadata line per file, in `metadata/fetch-log.jsonl` on the `metadata` branch; the files are discarded |
+| `deploy/collector/collect.yml` (template) | a private repository | the raw files, their manifests and the fetch log |
+
+A failed or rejected fetch is logged and fails the run. The private workflow also fails when the
+last successful fetch of either file in the public log is more than 60 hours old. In the public
+log `byte_size` is the size of the file; `content_length` is the header, which counts compressed
+bytes and can differ between requests for the same file. GitHub can start scheduled runs hours
+late or drop them, so the log shows when a file was fetched, not when it was published.
+
+To set up the private repository:
+
+1. In this repository, run `collect-metadata` once by hand. It creates the `metadata` branch.
+2. Print the digest of the image CI published for a commit that contains `check-fresh`:
+   `docker buildx imagetools inspect ghcr.io/sergiodreamer/drainlog-ca:<commit sha>`.
+3. Copy `deploy/collector/collect.yml` to `.github/workflows/collect.yml` in the private
+   repository, replace `REPLACE_WITH_DIGEST` with the characters after `sha256:`, and push.
+4. Run `collect` once by hand. It stops at once if the repository is not private.
 
 The code in this repository is licensed under the [Apache License 2.0](LICENSE). PHAC data and
 snapshots are not part of this repository and are not covered by the code licence; their terms are in

@@ -52,6 +52,51 @@ def fetch(
         raise typer.Exit(1)
 
 
+@app.command()
+def fetch_metadata(
+    log: Annotated[Path, typer.Option("--log", help="JSON-lines log (created if missing).")],
+) -> None:
+    """Fetch both PHAC CSVs, log their metadata and discard them; exit 1 if any fetch failed."""
+    from drainlog.fetch import make_client
+    from drainlog.metadata import LogError, succeeded
+    from drainlog.metadata import fetch_metadata as run
+
+    try:
+        with make_client() as client:
+            entries = run(client, log)
+    except (LogError, OSError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    for entry in entries:
+        typer.echo(json.dumps(entry, sort_keys=True))
+    if not all(succeeded(entry) for entry in entries):
+        raise typer.Exit(1)
+
+
+@app.command()
+def check_fresh(
+    log: Annotated[Path, typer.Option("--log", exists=True, dir_okay=False, help="Fetch log.")],
+    max_age_hours: Annotated[
+        float, typer.Option("--max-age-hours", min=0, help="Oldest acceptable last success.")
+    ] = 60,
+) -> None:
+    """Exit 1 if the last successful fetch of either dataset is older than the limit."""
+    from datetime import timedelta
+
+    from drainlog.metadata import LogError
+    from drainlog.metadata import check_fresh as run
+
+    try:
+        results = run(log, timedelta(hours=max_age_hours))
+    except (LogError, OSError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    for result in results:
+        typer.echo(json.dumps(result))
+    if not all(result["fresh"] for result in results):
+        raise typer.Exit(1)
+
+
 StoreOption = Annotated[Path, typer.Option("--store", help="Store root directory.")]
 
 

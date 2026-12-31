@@ -89,5 +89,11 @@ Files: `src/drainlog/report_html.py`, `src/drainlog/templates/`, `src/drainlog/c
 - The file is written to `reports/local/` and is not committed. GitHub shows HTML files as source; hosting it (GitHub Pages) is a separate publication decision.
 
 ## T7. Scheduled collector
-Ask first: private companion repo name, how the token is created and stored (owner does this), schedule, and what the public metadata commit contains.
-- Design section 2: the private workflow stores raw files; the public one commits metadata only. Files and acceptance are agreed before "GO". The stopgap stays until this has run unattended for 7 days.
+Files: `src/drainlog/metadata.py`, `src/drainlog/cli.py`, `.github/workflows/collect-metadata.yml`, `deploy/collector/collect.yml`, `tests/`, `README.md`, `docs/backlog.md`.
+- Owner decisions 2026-12-30 and 2026-12-31: a new private repository `drainlog-ca-store`; no personal token, because each workflow writes only to its own repository; twice a day (UTC), private `17 9,21 * * *`, public `47 9,21 * * *`; the public log is `metadata/fetch-log.jsonl` on the branch `metadata`.
+- Private workflow (`deploy/collector/collect.yml`, copied by the owner): runs `drainlog fetch` from the published image, pinned by digest, and commits the store. A malformed 200 response is kept there as evidence, marked rejected; the run fails.
+- Public workflow: runs `drainlog fetch-metadata` from an image built from its own checkout and commits one line per file: time, dataset, URL, status, SHA-256, size, `new_content`, outcome, and the headers `ETag`, `Last-Modified`, `Content-Length`, `Content-Type`. The files are discarded.
+- `new_content` compares with the last accepted file. `drainlog check-fresh` uses the last **successful** fetch of each dataset, because failed fetches are logged too. The private workflow runs it on the public log with a limit of 60 hours.
+- Nothing reports that the private workflow stopped running; its failures reach the owner by GitHub's email (`docs/backlog.md`).
+- Accept (before the push): lint and tests pass; a rejected response is logged and fails the run; `check-fresh` fails on an old log.
+- Accept (live, 7 consecutive UTC days, for each workflow): a successful run on at least 5 days; no gap between successful runs longer than 48 hours; every change of `Last-Modified` in that week is in the log; the branch `metadata` holds only the metadata log. The stopgap stays until then; its files are then imported with `drainlog import-index`.
