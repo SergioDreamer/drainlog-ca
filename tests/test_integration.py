@@ -140,4 +140,4 @@ def test_v1_dbt_acceptance_on_real_captures(test_db_connection, tmp_path):
     # Expected values from the plan; if one differs, report it rather than tune the rules.
     assert (pairs, revised, missing) == (13, 213_050, 1_323)
     assert tiers["noise"] == 143_305
-    assert tiers["main"] == 29_703
+    assert tiers["main"] == 29_719

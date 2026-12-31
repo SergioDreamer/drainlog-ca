@@ -30,12 +30,12 @@ Ask first: the exact `dbt-postgres` version compatible with `dbt-core==1.12.8` a
 - Sources: `raw.snapshots`, `raw.captures`, `raw.aggregate_rows`, `raw.trend_rows` (see `src/drainlog/load.py`). dbt never writes to `raw`.
 - A **version** is a loaded snapshot at a point in capture order (order by `captured_at`, then `snapshot_id`); consecutive captures of the same snapshot collapse into one. A reversion is a new version. Compare neighbouring versions. This matches `tests/comparison.py`.
 - Key: `(Location, site, weekstart, measureid)`, trimmed. Values: trimmed; numbers compared exactly as `numeric` (`11` = `11.0`); non-numbers as text.
-- Relative difference `|new-old| / max(|old|,|new|)`; equal values are not a change.
-- Vars: `main_threshold: 0.01`, `noise_threshold: 0.000001`. Tier per changed field: `noise` if ≤ noise; `main` if field is `w_avg` and > `main_threshold` (or blank↔value); otherwise `note`.
+- Relative difference `|new-old| / |old|` (owner decision 2026-12-31; until then the larger of the two values); equal values are not a change.
+- Vars: `main_threshold: 0.01`, `noise_threshold: 0.000001`. Tier per changed field: `noise` if ≤ noise; `main` if field is `w_avg` and > `main_threshold` (or no relative difference: blank↔value, or an old value of 0); otherwise `note`.
 - Models: `stg_aggregate`; `versions` (pair list with capture times and added/missing/revised/unchanged counts); `current` (latest version); `history` (every row with first and last capture time); `revisions` (one row per key, pair and changed field: old, new, relative difference, tier); `row_status` (added and missing keys per pair); `gaps` (a missing key that is interior to its series `(Location, site, measureid)` in the newer version, with rows both before and after; `gap_kind` is `single_week` when both neighbours are exactly 7 days away, otherwise `multi_week`). Trend stays a staging model only: no key is proven.
 - dbt tests: unique and not-null keys, accepted tier values. `make dbt` runs `dbt build` against the compose database.
 - Accept (CI, synthetic data): cases for revised, missing, added, unchanged, reversion, gap, each tier and the 1% boundary (exactly 1% is `note`).
-- Accept (local real data, Wayback + seed only): 13 pairs; 213,050 revised keys; 1,323 missing keys; `w_avg` changes: 143,305 noise, 29,703 main. Extend `make test-integration`. If a number differs, report it; do not tune the rules or the expected value.
+- Accept (local real data, Wayback + seed only): 13 pairs; 213,050 revised keys; 1,323 missing keys; `w_avg` changes: 143,305 noise, 29,719 main (29,703 before the change of 2026-12-31). Extend `make test-integration`. If a number differs, report it; do not tune the rules or the expected value.
 
 ## T2. Markdown report
 Files: `src/drainlog/report.py`, `src/drainlog/cli.py`, `tests/`, `reports/`, `.gitignore`,
@@ -83,7 +83,7 @@ Files: `src/drainlog/report_html.py`, `src/drainlog/templates/`, `src/drainlog/c
 - Owner decision 2026-12-30: the HTML report is the main product. It is built from the dbt marts, not from the Markdown report, and covers every captured version, not only the latest pair. The Markdown report stays as it is for now.
 - `drainlog report --format html` writes one self-contained file: no external scripts, fonts or trackers and no network requests; escaped values; deterministic; readable on a phone; accessible tables.
 - Four views: overview; all changes, with filters, pages, a detail panel and a CSV download that carries the attribution block; coverage and missing weeks; method and attribution.
-- Owner decision 2026-12-31: the page counts the size of a change from the old value, `(new - old) / |old|`. The marts keep `|new-old| / max(|old|,|new|)` and the tiers (T1); aligning them is a backlog item.
+- Owner decision 2026-12-31: the page counts the size of a change from the old value, `(new - old) / |old|`. The marts use the same rule (T1).
 - `--values all|main|latest` sets which old and new values the file holds; `all` is the default. Counts are always complete. Values at or below the noise threshold are counted and never listed.
 - Accept: golden test on synthetic data; two runs are byte-identical; every count equals the marts and, for the latest pair, the Markdown report; the page's own check (`?selftest=1`) passes on the real data; the Markdown report is unchanged.
 - The file is written to `reports/local/` and is not committed. GitHub shows HTML files as source, so the page is hosted on GitHub Pages from the branch `gh-pages`, published by hand (`README.md`, "Published page").

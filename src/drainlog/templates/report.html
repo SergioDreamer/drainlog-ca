@@ -511,7 +511,6 @@ function drawDetail(i) {
   if (i === null) { $('#detail').innerHTML = '<p class="sm" style="margin:0">Select a change to see its details.</p>'; return; }
   const p = P(), R = p.R, v = p.v, d = p.dir[i], c = p.chg[i], num = NUM.test(R.o[i]) && NUM.test(R.n[i]);
   const share = !num || !isFinite(c) || c === 0 ? '' : c >= 1 ? `The new value is ${FX[2].format(c + 1)} times the old value.` : `The new value is ${FX[1].format((c + 1) * 100)}% of the old value.`;
-  const edge = !R.t[i] && D.fields[R.f[i]] === 'w_avg' && Math.abs(c) > 0.01 ? ' The 1% line is measured against the larger of the two values.' : '';
   const o = Math.abs(Number(R.o[i])), w = Math.abs(Number(R.n[i])), mx = Math.max(o, w);
   const same = [];
   for (let j = 0; j < p.N; j++) if (j !== i && R.l[j] === R.l[i] && R.w[j] === R.w[i] && R.m[j] === R.m[i]) same.push(j);
@@ -520,7 +519,7 @@ function drawDetail(i) {
   <dl><dt>Value</dt><dd>${FN[R.f[i]]} (<code>${esc(D.fields[R.f[i]])}</code>)${FIELD_NOTES[D.fields[R.f[i]]] ? `<br><span class="sm">${FIELD_NOTES[D.fields[R.f[i]]]}</span>` : ''}</dd><dt>Old</dt><dd>${esc(R.o[i] || '(blank)')}</dd><dt>New</dt><dd>${esc(R.n[i] || '(blank)')}</dd>
   <dt>Direction</dt><dd class="${dcls(d)}">${d > 0 ? '↗ went up' : d < 0 ? '↘ went down' : 'not a number on one side'}</dd>
   <dt>Change</dt><dd><b class="${dcls(d)}">${chgTxt(c, R.o[i], R.n[i])}</b>${num && isFinite(c) ? ' from the old value' : num ? ': the old value is 0, so there is no percentage' : ''}. ${share}</dd>
-  <dt>Group</dt><dd>${R.t[i] ? 'Weekly average, above 1%' : 'Smaller or other value'}.${edge}</dd>
+  <dt>Group</dt><dd>${R.t[i] ? 'Weekly average, above 1%' : 'Smaller or other value'}.</dd>
   <dt>Versions</dt><dd>${day(v.old)} → ${day(v.new)}</dd></dl>
   ${same.length ? `<h4>Other values changed in the same row</h4><ul>${same.map(j => `<li>${FN[R.f[j]]}: ${esc(pairSig(R.o[j], R.n[j])[0])} <span class="${dcls(p.dir[j])}">${arrow(p.dir[j])} ${esc(pairSig(R.o[j], R.n[j])[1])}</span> <span class="sm">${chgTxt(p.chg[j], R.o[j], R.n[j])}</span></li>`).join('')}</ul>` : ''}
   <h4>This value across all captured versions</h4><div id="trail">${trailHtml(i)}</div>

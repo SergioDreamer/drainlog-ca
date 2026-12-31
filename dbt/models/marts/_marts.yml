@@ -129,12 +129,12 @@ models:
         description: "Value in the newer version, normalised text. Empty string when blank."
       - name: relative_difference
         description: >
-          |new - old| / max(|old|, |new|). NULL when either side is not a number, because
-          there is no relative difference to take.
+          |new - old| / |old|, so 10 to 25 is 1.5 (150%). NULL when either side is not a
+          number or the old value is 0, because there is no relative difference to take.
       - name: tier
         description: >
-          noise = at or below noise_threshold; main = w_avg above main_threshold or a
-          blank/non-numeric w_avg; note = everything else, including exactly 1%.
+          noise = at or below noise_threshold; main = w_avg above main_threshold or with
+          no relative difference; note = everything else, including exactly 1%.
         data_tests:
           - not_null
           - accepted_values:

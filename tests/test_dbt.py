@@ -64,13 +64,13 @@ def row(number: int, **overrides: str) -> dict[str, str]:
 # Content A: leading week 0, weeks 1-7, then 10-12 (9 absent so 10-12 are interior),
 # week 14 blank, plus an unchanged blank-site row at week 7.
 A_ROWS = [row(n) for n in (0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12)]
-A_ROWS[1] = row(1, w_avg="99")  # 99 -> 100 is exactly 1%: note, not main
 A_ROWS.append(row(14, w_avg="", min="", max="", populationcoverage=""))
 A_ROWS.append(row(7, site=""))  # blank site stays "" (not NULL) so it joins across versions
 
 # Content B: leading week 0, week 6 and 10-12 removed; 8/9/13 and trailing week 15 added;
 # week 7 formatted differently but numerically equal; week 14 filled in; blank-site row kept.
 B_ROWS = [row(n) for n in (1, 2, 3, 4, 5, 7, 8, 9, 13, 15)]
+B_ROWS[0] = row(1, w_avg="101")  # exactly 1% of the old value: note, not main
 B_ROWS[1] = row(2, w_avg="102")  # +2%: main
 B_ROWS[2] = row(3, w_avg="100.00001")  # ~1e-7 relative: noise
 B_ROWS[3] = row(4, min="60")  # min is never main: note
@@ -231,3 +231,28 @@ def test_dbt_models_on_synthetic_data(test_db_connection, tmp_path):
         ).fetchall()
     )
     assert spans == {content_a: 3, content_b: 1}
+
+
+def test_relative_difference_is_counted_from_the_old_value(test_db_connection, tmp_path):
+    conn = test_db_connection
+    ensure_schema(conn)
+    old = _add_snapshot(conn, "a" * 64, [datetime(2025, 6, 1, tzinfo=UTC)])
+    new = _add_snapshot(conn, "b" * 64, [datetime(2025, 6, 2, tzinfo=UTC)])
+    pairs = [("10", "25"), ("25", "10"), ("-4", "4"), ("5", "0"), ("0", "5"), ("0", "0.0")]
+    _add_rows(conn, old, [row(n, w_avg=a, min=a) for n, (a, _) in enumerate(pairs, start=1)])
+    _add_rows(conn, new, [row(n, w_avg=b, min=b) for n, (_, b) in enumerate(pairs, start=1)])
+
+    run_dbt_build(conn, tmp_path)
+
+    def found(field):
+        return conn.execute(
+            "SELECT relative_difference, tier FROM marts.revisions "
+            "WHERE field = %s ORDER BY weekstart",
+            (field,),
+        ).fetchall()
+
+    # The last pair is the same number, so it is not a change. A change from 0 has no relative
+    # difference; for `w_avg` it is still a main finding.
+    sizes = [Decimal("1.5"), Decimal("0.6"), Decimal("2"), Decimal("1"), None]
+    assert found("w_avg") == [(size, "main") for size in sizes]
+    assert found("min") == [(size, "note") for size in sizes]

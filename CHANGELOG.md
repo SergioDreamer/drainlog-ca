@@ -1,5 +1,19 @@
 # Changelog
 
+## V1 (one rule for the size of a change), 2026-12
+
+- The dbt marts and the Markdown report now count relative difference from the old value,
+  `|new - old| / |old|`, as the page already did. Before, they divided by the larger of the two
+  values. A change from 0 now has no relative difference; for `w_avg` it stays a main finding.
+- Effect on the local data, all 16 comparisons: 16 weekly averages moved from note to main
+  (comparison 1: 11; comparison 4: 5), 29,979 to 29,995. No other field or comparison changed tier.
+  `make test-integration` now expects 29,719 main changes over its 13 comparisons, before 29,703.
+- `reports/report-2026-12-29.md` was regenerated: its counts are the same (680 rows, 747 values: 113
+  and 634); the percentages and the order of the 50 largest changes differ.
+- `tests/comparison.py`, the independent row check from V0, still divides by the larger value.
+- Local checks: `make lint` clean; `make test` 90 passed, 15 skipped;
+  `make test-integration` 2 passed; `dbt build` PASS=85.
+
 ## V1 (published page), 2026-12
 
 - `make publish-report FILE=...` (`deploy/pages/publish.sh`): publishes one HTML report on GitHub

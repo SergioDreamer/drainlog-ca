@@ -123,9 +123,9 @@ flowchart LR
 3. **Numeric normalisation (`macros/cleaning.sql`).**
    - Values matching `number_pattern()` are cast to PostgreSQL `numeric`, stripped of trailing fractional zeros via `trim_scale()`, and converted back to `text`. So `" 100.00 "` and `"100"` are equal and produce no revision. Non-numeric values (such as `""` or `"n/a"`) survive as trimmed text instead of crashing a cast.
 4. **Relative difference and tiers (`marts/revisions.sql`).**
-   - Formula: `|new - old| / max(|old|, |new|)`. Equal values are never revisions.
+   - Formula: `|new - old| / |old|`, so 10 to 25 is 1.5 (150%). It is `NULL` when either side is not a number or the old value is `0`. Equal values are never revisions.
    - `noise`: `relative_difference <= noise_threshold` (default `0.000001`, i.e. 0.0001%).
-   - `main`: `field = 'w_avg'` AND (`relative_difference > main_threshold` (default `0.01`, i.e. > 1%) OR either side is blank/non-numeric).
+   - `main`: `field = 'w_avg'` AND (`relative_difference > main_threshold` (default `0.01`, i.e. > 1%) OR `relative_difference` is `NULL`).
    - `note`: everything else — including `w_avg` of **exactly 1%**, and all non-noise changes to `min`, `max`, or `populationcoverage`.
    - Every observed change is stored in `marts.revisions`; tiers only control prominence in the report.
 5. **Interior gaps (`marts/gaps.sql`).**

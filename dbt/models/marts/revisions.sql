@@ -5,9 +5,10 @@
 --
 -- Tiers decide what the report shows, not what is stored: every observed change is kept.
 -- Rules (docs/01-design.md, section 2):
---   relative difference = |new - old| / max(|old|, |new|)
+--   relative difference = |new - old| / |old|, so 10 to 25 is 1.5 (150%)
 --   noise = at or below `noise_threshold` (default 0.000001)
---   main  = `w_avg` above `main_threshold` (default 0.01), or a blank/non-numeric w_avg
+--   main  = `w_avg` above `main_threshold` (default 0.01), or a w_avg with no relative difference (a blank,
+--           a non-number, or an old value of 0)
 --   note  = everything else, including a difference of exactly 1%
 
 {{ config(materialized='table') }}
@@ -55,12 +56,13 @@ with_difference as (
 
     select
         *,
-        -- NULL when either side is not a number: there is no relative difference to take.
+        -- NULL when either side is not a number or the old value is 0: there is no relative
+        -- difference to take.
         case
             when old_value ~ {{ number_pattern() }}
              and new_value ~ {{ number_pattern() }}
                 then abs(new_value::numeric - old_value::numeric)
-                     / nullif(greatest(abs(old_value::numeric), abs(new_value::numeric)), 0)
+                     / nullif(abs(old_value::numeric), 0)
         end as relative_difference
     from changed_fields
 
@@ -80,7 +82,7 @@ select
     relative_difference,
 
     case
-        -- A blank or non-numeric w_avg cannot be measured; surface it rather than hide it.
+        -- Such a w_avg change cannot be measured; surface it rather than hide it.
         when relative_difference is null then
             case when field = 'w_avg' then 'main' else 'note' end
         when relative_difference <= {{ var('noise_threshold') }}::numeric then 'noise'

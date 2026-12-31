@@ -398,10 +398,10 @@ def _page_method() -> list[str]:
         "doubled shows +100% and one that halved shows −50%. When the new value is at least "
         "twice the old one, the page also says how many times the old value it is. A change "
         "from 0 has no percentage. Equal values are not a change.",
-        "**Groups:** a weekly average is in the group above 1% when the difference is more "
-        "than 1% of the larger of the old and new value, or when one side is blank or not a "
-        "number. An increase of between 1.00% and 1.01% of the old value is therefore in the "
-        "smaller group. Changes of one part in a million or less are counted, not listed.",
+        "**Groups:** a weekly average is in the group above 1% when it changed by more than "
+        "1% of the old value, or when there is no percentage because the old value is 0 or one "
+        "side is blank or not a number. Changes of one part in a million or less are counted, "
+        "not listed.",
         "**Lowest and highest on record:** PHAC's data dictionary describes `min` and `max` as "
         "the lowest and highest weekly average recorded over the years for the same "
         "epidemiological week. They repeat on the rows of every year for that week, so one new "

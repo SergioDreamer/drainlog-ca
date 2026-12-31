@@ -99,9 +99,9 @@ every captured version, each compared with the one captured before it:
   of their SHA-256, and the attribution block.
 
 The page counts the size of a change from the old value: `(new - old) / |old|`, so 10 to 25
-reads `+150% (2.5×)`. The marts and the Markdown report use `|new - old| / max(|old|, |new|)`,
-which never exceeds 100%; the groups (above 1%, smaller) come from the marts. The page names `min`
-and `max` "lowest on record" and "highest on record", after PHAC's
+reads `+150% (2.5×)`. The marts and the Markdown report use the same rule, without the sign,
+and the groups (above 1%, smaller) come from the marts. The page names `min` and `max` "lowest on
+record" and "highest on record", after PHAC's
 [data dictionary](https://health-infobase.canada.ca/src/data/covidLive/wastewater/covid19-wastewater-data-dictionary-en.csv).
 
 `--values` sets which old and new values the file holds. Counts are always complete, and values

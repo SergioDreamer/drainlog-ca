@@ -117,7 +117,8 @@ trimmed and numerically equivalent forms such as `11` and `11.0` are treated as 
 
 **Report tiers (owner decision, 2026-12-22).** Models keep every observed change; the tiers only control what
 the report shows, and both cut-offs are dbt variables so they can be changed without reloading data.
-Relative difference is `|new - old| / max(|old|, |new|)`.
+Relative difference is `|new - old| / |old|`, so 10 to 25 is 150%. A change from 0, or to or from a blank,
+has no relative difference; for `w_avg` it is a main finding.
 
 | Tier | Default rule | In the report |
 |---|---|---|

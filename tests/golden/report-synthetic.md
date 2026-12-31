@@ -52,7 +52,7 @@ Distinct revised keys with at least one main- or note-tier change; noise-only ke
 
 ### 50 largest main-tier changes
 
-Main tier: `w_avg` changes above 1%, or a blank or non-numeric `w_avg`. Ordered by relative difference, largest first; ties by location, site, weekstart, measure and field. `n/a` means the relative difference cannot be computed.
+Main tier: `w_avg` changes above 1%, or with no relative difference. Ordered by relative difference, largest first; ties by location, site, weekstart, measure and field. `n/a` means there is no relative difference: a value is blank or not a number, or the old value is 0.
 
 | Location  | Site  | Week start | Measure | Field | Old | New     | Relative difference |
 | :-------- | :---- | :--------- | :------ | :---- | :-- | :------ | ------------------: |
@@ -104,8 +104,8 @@ Noise-tier changes: 1 (excluded from findings).
 
 - **Version:** one distinct published file content in capture order. Repeated captures of identical bytes collapse into one version; a reversion (A, B, A) is a new version. Neighbouring versions are compared.
 - **Key:** (Location, site, weekstart, measureid), trimmed. Values are trimmed; numbers are compared exactly as numeric (`11` = `11.0`); non-numbers as text.
-- **Relative difference:** |new - old| / max(|old|, |new|). Equal values are not a change.
-- **Tiers:** noise ≤ 0.000001; main = `w_avg` above 0.01 or a blank or non-numeric `w_avg`; everything else, including exactly 1%, is note.
+- **Relative difference:** counted from the old value, |new - old| / |old|, so 10 to 25 is 150%. There is none when a value is blank or not a number, or the old value is 0. Equal values are not a change.
+- **Tiers:** noise ≤ 0.000001; main = `w_avg` above 0.01 or with no relative difference; everything else, including exactly 1%, is note.
 - **Observed changes, not confirmed corrections.** The report does not assign causes, give health advice or interpret virus levels.
 - **PHAC's own list:** PHAC publishes a dated [list of data changes](https://health-infobase.canada.ca/wastewater/technical-notes.html) that explains some of its changes. This report does not match its findings against that list.
 - **Trend is staging only.** No key is proven, so trend rows are not compared.

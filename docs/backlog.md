@@ -24,7 +24,6 @@
 - HTML report: run the page's own check (`?selftest=1`) in CI with a headless browser.
 - HTML report: the daily DAG also writes the HTML report.
 - Markdown report: retire or reduce it to a short summary once the HTML report is hosted.
-- Marts: count relative difference from the old value, as the HTML page does (changes `marts.revisions`, the 1% boundary, pinned numbers and the Markdown report; needs a plan task).
 - HTML report: show the unit of the weekly average once it is confirmed from a PHAC source.
 - HTML report: collapse the lowest and highest on record to one line per series and week of the year.
 - HTML report: place and measure table that can count only the weekly averages above 1%.
