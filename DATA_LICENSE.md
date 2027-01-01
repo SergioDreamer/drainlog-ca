@@ -58,6 +58,8 @@ Published outputs are limited to two scopes:
 - **(a) Counts.** How many records changed, appeared or disappeared between versions, by virus and
   location. No individual measured values.
 - **(b) Changed values.** The before and after values of fields that changed between two versions.
+  This includes the last weekly average of a row that disappeared, and the weekly averages on either
+  side of a missing week.
 
 **Raw data files are not redistributed.** Snapshots stay in a private store. PHAC has been asked
 whether the raw files may be shared and has not yet answered that question. If that changes, this file
