@@ -536,7 +536,7 @@ function csvText(rows) {
   const out = D.attribution.split('\n').map(l => '# ' + l);
   out.push(`# Compared versions: ${v.old} and ${v.new}. Observed changes, not confirmed corrections.`);
   out.push('# percent_change_from_old = 100 * (new_value - old_value) / |old_value|; empty when the old value is 0 or a side is not a number.');
-  out.push('# group: main = weekly average, difference above 1% of the larger value, or blank or not a number on one side; note = other changes.');
+  out.push('# group: main = weekly average that changed by more than 1% of the old value, or has no percentage (old value 0, or a side blank or not a number); note = other changes.');
   out.push('old_version_captured,new_version_captured,location,site,province,level,weekstart,measure,field,old_value,new_value,percent_change_from_old,group');
   for (const i of rows) {
     const L = D.locs[R.l[i]];

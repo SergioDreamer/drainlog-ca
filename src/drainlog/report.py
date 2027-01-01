@@ -25,8 +25,7 @@ SHORT_DATASET = {AGGREGATE: "aggregate", TREND: "trend"}
 DATASET_BY_SHORT = {"aggregate": AGGREGATE, "trend": TREND}
 FIELD_ORDER = ("w_avg", "min", "max", "populationcoverage")
 
-# The task fixes this expression: the end of the as-of day in UTC, independent of the
-# session time zone. `%s` is the as-of date.
+# The end of the as-of day in UTC, independent of the session time zone. `%s` is the as-of date.
 _BOUNDARY = "(%s::date + 1)::timestamp at time zone 'UTC'"
 
 _ATTRIBUTION = """Source and attribution
@@ -489,8 +488,7 @@ def _method() -> str:
         "- **Capture frequency:** freshness depends on how often Drainlog captured the file. "
         "A gap in captures is not evidence that PHAC did not publish.\n"
         "- **No raw files.** The report reads the database, not the CSV files, and does not "
-        "reproduce raw files or full row sets. It publishes counts and selected old/new "
-        "values under G1 scopes (a) and (b).\n"
+        "reproduce raw files or full row sets. It publishes counts and individual values.\n"
         "- **As-of cutoff:** only captures before the end of the as-of date (UTC) are used. "
         "The session time zone does not affect the cutoff.\n"
     )
