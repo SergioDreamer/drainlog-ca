@@ -1,5 +1,5 @@
 {#
-  Versioning rules (docs/03-v1-plan.md, T1) live here so that `versions`, `current`,
+  Versioning rules (docs/design.md, "Comparison rules") live here so that `versions`, `current`,
   `history`, `revisions`, `row_status` and `gaps` cannot drift apart.
 
   A version is a loaded aggregate snapshot at one point in capture order:

@@ -1,5 +1,5 @@
 -- The aggregate key is (Location, site, weekstart, measureid), unique within one
--- published file (docs/01-design.md, section 2). dbt's built-in `unique` test works on a
+-- published file (docs/design.md, "Comparison rules"). dbt's built-in `unique` test works on a
 -- single column, so this singular test checks the combination instead: it returns a row
 -- for every key that appears more than once in the same snapshot, and any returned row
 -- makes `dbt build` fail.

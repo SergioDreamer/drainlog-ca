@@ -2,8 +2,7 @@
 
 Every step runs the project image (the one CI builds) as a short-lived container, started
 through the Docker socket with DockerOperator. Airflow only decides when a step runs, in what
-order and how often it is retried; it never imports project code. The same four steps map to
-Kubernetes pods in V2.
+order and how often it is retried; it never imports project code.
 
 A run for an earlier day (a backfill, or a manual run with a past logical date) cannot download
 that day's files, so it skips `fetch` and writes the report as of that day.

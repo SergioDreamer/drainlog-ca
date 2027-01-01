@@ -1,4 +1,4 @@
-"""V0 acceptance on the real local captures. Skipped where the data is absent (e.g. CI).
+"""Acceptance on the real local captures. Skipped where the data is absent (e.g. CI).
 
 Run with `make test-integration`. Expected counts come from docs/hypothesis-test.md.
 """
@@ -24,7 +24,7 @@ pytestmark = pytest.mark.skipif(
     reason="needs DRAINLOG_DATA_DIR and DRAINLOG_TEST_DB_URL (make test-integration)",
 )
 
-# 2026-12-07 seed copies (owner local time, UTC-5). The local files carry the same bytes.
+# 2026-12-07 seed copies (local time, UTC-5). The local files carry the same bytes.
 SEEDS = (
     (
         AGGREGATE,
@@ -119,7 +119,7 @@ def test_v0_acceptance_on_real_captures(test_db_connection, tmp_path):
     reason="needs the dbt executable and the dbt project (run inside the image)",
 )
 def test_v1_dbt_acceptance_on_real_captures(test_db_connection, tmp_path):
-    """The T1 acceptance numbers on the owner's captures (docs/03-v1-plan.md, T1)."""
+    """The known counts on the local historical captures."""
     store = LocalStore(tmp_path / "store")
     import_captures(store, _real_captures(Path(DATA_DIR)))
     load_store(test_db_connection, store)
@@ -137,7 +137,7 @@ def test_v1_dbt_acceptance_on_real_captures(test_db_connection, tmp_path):
     )
     print(f"\npairs={pairs} revised={revised} missing={missing} added={added} w_avg={tiers}")
 
-    # Expected values from the plan; if one differs, report it rather than tune the rules.
+    # Known values; if one differs, find out why rather than tune the rules.
     assert (pairs, revised, missing) == (13, 213_050, 1_323)
     assert tiers["noise"] == 143_305
     assert tiers["main"] == 29_719

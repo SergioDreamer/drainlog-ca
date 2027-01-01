@@ -1,6 +1,6 @@
-# dbt Guide — `drainlog-ca`
+# dbt guide
 
-*Living technical guide for the analytics/modelling layer. Justification for exceeding two pages: this is a primary portfolio and learning reference for dbt Core (`docs/01-design.md`, section 1), updated as models or orchestration evolve. All examples below use synthetic data only (no PHAC data before G1).*
+How the SQL models compare versions of the PHAC file, for anyone who wants to read, check or change them. The rules themselves are in the [design](../design.md#comparison-rules); this guide shows how the code applies them. All examples use made-up data.
 
 ---
 
@@ -10,7 +10,7 @@
 
 1. **Python CLI (`src/drainlog/`)** downloads CSVs, hashes bytes, validates known headers, and loads immutable text rows into PostgreSQL schema `raw`.
 2. **dbt Core (`dbt/`)** reads `raw` (never writes to it), cleans and normalises values into `staging` views, and builds comparison tables in `marts`.
-3. **Downstream report (V1 T2)** reads `marts.*` tables to produce dated Markdown and HTML data-quality reports.
+3. **The report** reads the `marts` tables to produce dated HTML and Markdown files.
 
 Why split it this way? If a comparison rule or tier threshold changes later, you re-run `make dbt` without re-downloading or re-loading any raw CSVs.
 
@@ -93,10 +93,10 @@ flowchart LR
 |---|---|---|---|
 | `models/staging/_sources.yml` | `raw` (external) | Loader contract | Declares the 4 `raw.*` tables and verifies their primary keys, status/dataset values, and foreign keys before any model runs. |
 | `models/staging/stg_aggregate.sql` | `staging` (view) | `(snapshot_id, location, site, weekstart, measureid)` | Trims text and normalises numeric strings (`"11.0"` → `"11"`) without deciding whether anything changed. |
-| `models/staging/stg_trend.sql` | `staging` (view) | `(snapshot_id, row_number)` | Trims trend rows for schema-drift checks. Deliberately stops at staging because no unique trend key is proven (`docs/01-design.md`, section 2). |
+| `models/staging/stg_trend.sql` | `staging` (view) | `(snapshot_id, row_number)` | Trims trend rows for schema-drift checks. Deliberately stops at staging because no unique trend key is proven ([design](../design.md#file-layouts)). |
 | `models/marts/versions.sql` | `marts` (table) | `pair_number` | Summary of every neighbouring version pair: capture timestamps and `added_count`, `missing_count`, `revised_count`, `unchanged_count`. |
 | `models/marts/revisions.sql` | `marts` (table) | `(pair_number, location, site, weekstart, measureid, field)` | Every observed value change on `w_avg`, `min`, `max`, or `populationcoverage`, with `old_value`, `new_value`, `relative_difference`, and `tier`. |
-| `models/marts/row_status.sql` | `marts` (table) | `(pair_number, location, site, weekstart, measureid)` | Keys that were `added` or `missing` between two neighbouring versions. `unchanged` rows are counted in `versions`, never stored here (decision D2). |
+| `models/marts/row_status.sql` | `marts` (table) | `(pair_number, location, site, weekstart, measureid)` | Keys that were `added` or `missing` between two neighbouring versions. `unchanged` rows are counted in `versions`, never stored here. |
 | `models/marts/gaps.sql` | `marts` (table) | `(pair_number, location, site, weekstart, measureid)` | Missing keys that are **interior** holes in their `(location, site, measureid)` series in the newer version, classified as `single_week` or `multi_week` with `days_before` and `days_after`. |
 | `models/marts/current.sql` | `marts` (table) | `(location, site, weekstart, measureid)` | Full cleaned rows of the latest version. Reads `aggregate_versions` directly so it still works when only one version exists. |
 | `models/marts/history.sql` | `marts` (table) | `(snapshot_id, location, site, weekstart, measureid)` | Every loaded aggregate row joined to its snapshot's `first_captured_at`, `last_captured_at`, and `capture_count`. |
@@ -112,27 +112,15 @@ flowchart LR
 
 ---
 
-## 4. Core rules in plain language
+## 4. How the code applies the rules
 
-1. **Version vs capture (`macros/versioning.sql`).**
-   - Captures are ordered deterministically by `(captured_at, snapshot_id)`.
-   - Consecutive captures of the same snapshot collapse into **one version** (re-downloading the same bytes is not a new version).
-   - A **reversion** (`A → B → A`) creates a **new version** (`v3`), because the published content changed back.
-2. **Blanks stay empty strings `''`, not `NULL` (`macros/cleaning.sql`).**
-   - In SQL, `NULL = NULL` is unknown, not true. Because `site` is blank in many rows, turning `''` into `NULL` would stop two versions of the same row from joining. Keeping `''` lets standard `=` joins work cleanly and matches `tests/comparison.py`.
-3. **Numeric normalisation (`macros/cleaning.sql`).**
-   - Values matching `number_pattern()` are cast to PostgreSQL `numeric`, stripped of trailing fractional zeros via `trim_scale()`, and converted back to `text`. So `" 100.00 "` and `"100"` are equal and produce no revision. Non-numeric values (such as `""` or `"n/a"`) survive as trimmed text instead of crashing a cast.
-4. **Relative difference and tiers (`marts/revisions.sql`).**
-   - Formula: `|new - old| / |old|`, so 10 to 25 is 1.5 (150%). It is `NULL` when either side is not a number or the old value is `0`. Equal values are never revisions.
-   - `noise`: `relative_difference <= noise_threshold` (default `0.000001`, i.e. 0.0001%).
-   - `main`: `field = 'w_avg'` AND (`relative_difference > main_threshold` (default `0.01`, i.e. > 1%) OR `relative_difference` is `NULL`).
-   - `note`: everything else — including `w_avg` of **exactly 1%**, and all non-noise changes to `min`, `max`, or `populationcoverage`.
-   - Every observed change is stored in `marts.revisions`; tiers only control prominence in the report.
-5. **Interior gaps (`marts/gaps.sql`).**
-   - A missing week is a gap only when the **newer** version still has at least one present row for the same `(location, site, measureid)` **before** it and at least one **after** it.
-   - Leading removals (series starts later) and trailing removals (series ends earlier) are excluded.
-   - `gap_kind` is `single_week` when both `days_before = 7` and `days_after = 7`; otherwise `multi_week`.
-   - Date arithmetic uses `weekstart::date` instead of `EpiWeek` because `EpiWeek` resets to `1` every year.
+The [comparison rules](../design.md#comparison-rules) define versions, keys, change size, groups and gaps. These details matter when you change the SQL:
+
+- **Versions (`macros/versioning.sql`).** Captures are ordered by `(captured_at, snapshot_id)`, so the order is always the same.
+- **Blanks stay `''`, not `NULL` (`macros/cleaning.sql`).** In SQL, `NULL = NULL` is unknown, not true. `site` is blank in many rows, so turning `''` into `NULL` would stop two versions of the same row from joining.
+- **Numbers (`macros/cleaning.sql`).** Values that match `number_pattern()` are cast to `numeric`, trimmed with `trim_scale()` and turned back into text. Values such as `"n/a"` stay as trimmed text instead of failing a cast.
+- **Change size (`marts/revisions.sql`).** `relative_difference` is `NULL` when a change has no size. For `w_avg` that means `main`, for the other fields `note`. Every change is stored; the group only controls how the report shows it.
+- **Gaps (`marts/gaps.sql`).** Dates use `weekstart::date`, because `EpiWeek` starts again at 1 every year.
 
 ---
 
@@ -160,37 +148,22 @@ This traces the fixture in `tests/test_dbt.py` (one synthetic location `Testvill
 
 ---
 
-## 6. How to rebuild and verify it yourself
+## 6. Build and try a different limit
+
+Load some captures first ([README](../../README.md#run-it-yourself)). `make dbt` builds all models and runs all data tests. To try another limit without editing any file:
 
 ```sh
-# 1. Start local PostgreSQL 18 (load raw captures first with `drainlog load` if empty)
-make up
-
-# 2. Build all 8 models and run all 77 data tests (85 nodes) inside the container
 make dbt
-
-# 3. Run lint + unit tests + synthetic dbt acceptance (no real data required)
-make lint test
-
-# 4. Run real-data acceptance checks (requires local captures in data/)
-make test-integration
-
-# 5. Override thresholds at runtime without editing dbt_project.yml
 docker run --rm --network drainlog_default drainlog:test \
   dbt build --project-dir /app/dbt --vars '{"main_threshold": 0.05}'
 ```
+
+This rebuilds the tables with the new limit. The report text still says 1%. Run `make dbt` again to go back. To test a code change, see [CONTRIBUTING.md](../../CONTRIBUTING.md#set-up-and-check).
 
 **Where build artifacts go:** in the container, `Dockerfile` sets `DBT_PROFILES_DIR=/app/dbt`, `DBT_TARGET_PATH=/tmp/dbt/target`, and `DBT_LOG_PATH=/tmp/dbt/logs` so compiled SQL and logs stay writable for the unprivileged `drainlog` user and never pollute the repo or image. Locally, `dbt/target/`, `dbt/logs/`, `dbt/dbt_packages/`, and `dbt/.user.yml` are gitignored and dockerignored.
 
 ---
 
-## 7. Plain-language dbt glossary
+## 7. New to dbt?
 
-- **Source (`source('raw', 'snapshots')`)**: an existing table loaded outside dbt. dbt reads it and can test it, but never builds or alters it.
-- **Model**: one `.sql` file containing a single `SELECT` statement. dbt wraps it in `CREATE VIEW` or `CREATE TABLE` when building.
-- **Materialisation (`view` vs `table`)**: a **view** stores only the query (zero disk space, always fresh — ideal for lightweight `staging` cleaning); a **table** stores the computed rows on disk (faster to query repeatedly — ideal for `marts`).
-- **`ref('stg_aggregate')`**: links one model to another so dbt resolves the schema name automatically and builds models in dependency order (the DAG).
-- **Macro & Jinja (`{{ ... }}`, `{% ... %}`)**: reusable SQL templates compiled into plain PostgreSQL SQL before execution.
-- **Profile (`profiles.yml`)**: database connection config, separate from the project's SQL logic so the same models run against dev, temporary pytest databases, or CI.
-- **`dbt build`**: runs models and data tests together in DAG order — if a source or staging test fails, downstream marts are skipped instead of built on bad data.
-- **Generic vs singular test**: a **generic** test is declared in YAML (`not_null`, `unique`, `accepted_values`, `relationships`); a **singular** test is a custom `.sql` query in `dbt/tests/` that passes when it returns zero rows.
+The [dbt introduction](https://docs.getdbt.com/docs/introduction) explains models, sources, tests and `ref()`.

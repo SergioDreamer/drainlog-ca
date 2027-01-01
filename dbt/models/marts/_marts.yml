@@ -6,7 +6,7 @@ models:
       One row per pair of neighbouring versions of the aggregate file. A version is one
       distinct published content, not one download: repeated captures of the same bytes
       collapse, and a reversion (A, B, A) counts as a new version. Counts are per pair;
-      unchanged keys are counted, never stored (decision D2).
+      unchanged keys are counted, never stored.
     columns:
       - name: pair_number
         description: "1-based position of the pair in capture order; pair 1 compares versions 1 and 2."

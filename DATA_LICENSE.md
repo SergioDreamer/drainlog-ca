@@ -4,7 +4,7 @@ This file explains which terms apply to what in this repository. It covers two d
 are easy to confuse: **the code**, and **the Government of Canada data the code processes**.
 
 This is a statement of the terms we rely on, not legal advice. The evidence behind every claim here
-is in [`docs/g1-licence-review.md`](docs/g1-licence-review.md), with links, quoted wording and the
+is in [`docs/licence-review.md`](docs/licence-review.md), with links, quoted wording and the
 date each source was checked.
 
 ## 1. Summary
@@ -49,7 +49,7 @@ outside this project's scope.
 
 The Open Government Licence – Canada v2.0 is **not** relied on here. It was not identified as
 applying to these two files; the Open Government Portal record that carries it lists older
-`covidLive` URLs instead. See `docs/g1-licence-review.md`, rows 14–18.
+`covidLive` URLs instead. See `docs/licence-review.md`, rows 14–18.
 
 ## 5. What this project publishes
 
@@ -57,14 +57,11 @@ Published outputs are limited to two scopes:
 
 - **(a) Counts.** How many records changed, appeared or disappeared between versions, by virus and
   location. No individual measured values.
-- **(b) Selected values.** A limited number of the largest observed changes, with their before and
-  after values.
+- **(b) Changed values.** The before and after values of fields that changed between two versions.
 
-**Raw data files are not redistributed.** Snapshots stay in a private store. If that changes, this
-file will be updated first.
-
-G1 was approved on 2026-12-29 for scopes (a) and (b); scope (c) remains held pending PHAC's IP
-reply. Prospect outreach remains pending, so this file makes no claim of adoption or demand.
+**Raw data files are not redistributed.** Snapshots stay in a private store. PHAC has been asked
+whether the raw files may be shared and has not yet answered that question. If that changes, this file
+will be updated first.
 
 Every published report carries an attribution block naming the complete title, the author, the
 original URLs, and the exact captures used. That block is generated from the capture manifest, so it
@@ -90,7 +87,7 @@ Title: **National Wastewater Monitoring of Pathogens (NWMP): Respiratory virus a
 Author: **Public Health Agency of Canada**
 
 Both were read from the live dashboard page metadata on 2026-12-27. See
-`docs/g1-licence-review.md`, rows 24–25.
+`docs/licence-review.md`, rows 24–25.
 
 ## 8. Capture times
 
@@ -110,7 +107,7 @@ version identifier we can defend.
   values they produce. No restriction is stated on the PHAC pages; none is excluded either.
 - Whether redistribution of the raw CSV files is permitted. This is why section 5 excludes it.
 
-These are open questions, not settled conclusions. `docs/g1-licence-review.md` records what would
+These are open questions, not settled conclusions. `docs/licence-review.md` records what would
 change each answer.
 
 ## 10. No warranty, no endorsement

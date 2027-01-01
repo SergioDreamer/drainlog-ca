@@ -1,7 +1,7 @@
 -- Keys that appeared or disappeared between two neighbouring versions.
 --
 -- Only `added` and `missing` are stored: `revised` lives in `revisions` (field level) and
--- `unchanged` is only counted, per decision D2 in docs/03-v1-plan.md.
+-- `unchanged` is only counted (docs/design.md, "Comparison rules").
 --
 -- No cause is assigned. A key can disappear because a site was retired, because a week was
 -- withdrawn, or because the publisher re-cut the file; this model says only that the key is

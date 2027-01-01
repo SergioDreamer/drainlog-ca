@@ -1,11 +1,8 @@
-# G1 licence review — PHAC wastewater data
+# Licence review: PHAC wastewater data
 
-Input to the **G1** publication gate. This is research, not legal advice. Every claim below is tied to
-an official Government of Canada page, the wording is quoted, and the date checked is recorded. Where
-the sources are silent, this document says so instead of filling the gap.
-
-Longer than two pages on purpose: it is the evidence record the G1 decision rests on, and the plan
-(`docs/03-v1-plan.md`, T5) requires a claim-by-claim table.
+The evidence behind [DATA_LICENSE.md](../DATA_LICENSE.md). This is research, not legal advice. Every
+claim below is tied to an official Government of Canada page, the wording is quoted, and the date
+checked is recorded. Where the sources are silent, this document says so instead of filling the gap.
 
 **Date checked: 2026-12-27.** Sources change; re-check before relying on this after that date.
 
@@ -67,20 +64,16 @@ Run on 2026-12-27:
 
 ## 4. Publication scope
 
-Three scopes were assessed. The G1 decision covers what may be published, not what may be computed:
-local and private processing is already permitted under the existing project rules.
+Three scopes were assessed. They cover what this project publishes, not what it computes privately.
 
-| Scope | What it publishes | Assessment | Recommendation |
+| Scope | What it publishes | Assessment | Decision |
 |---|---|---|---|
 | **(a) Counts only** | Numbers of observed changes, additions and disappearances, by virus and location. No individual values. | Lowest exposure. These are facts about the data rather than a reproduction of it, and they carry no partner-derived measurements. Still attributed, because the counts derive from PHAC material. | **In scope** |
-| **(b) Selected old and new values** | The largest observed changes with their before and after values, as the T2 report specifies. | Covered by "reproduce the materials in whole or in part ... in any format" (row 1); "in part" is the operative phrase. Requires the full attribution block, capture timestamps and no implication of endorsement (rows 1, 5, 12). | **In scope** |
-| **(c) Raw files** | Redistribution of `wastewater_aggregate.csv` and `wastewater_trend.csv` themselves. | Highest exposure. It is whole-file reproduction rather than "in part"; the third-party carve-outs in rows 4 and 11 bite hardest on bulk redistribution of partner-derived values; and it duplicates PHAC's own distribution without adding public value. "Unless otherwise specified" (row 2) has not been tested against a dataset-specific restriction. | **Held** — put to PHAC in the email sent 2026-12-27 (Appendix A) |
+| **(b) Changed values** | The before and after values of every field that changed between two versions. | Covered by "reproduce the materials in whole or in part ... in any format" (row 1); "in part" is the operative phrase. Requires the full attribution block, capture timestamps and no implication of endorsement (rows 1, 5, 12). | **In scope** |
+| **(c) Raw files** | Redistribution of `wastewater_aggregate.csv` and `wastewater_trend.csv` themselves. | Highest exposure. It is whole-file reproduction rather than "in part"; the third-party carve-outs in rows 4 and 11 bite hardest on bulk redistribution of partner-derived values; and it duplicates PHAC's own distribution without adding public value. "Unless otherwise specified" (row 2) has not been tested against a dataset-specific restriction. | **Held** — put to PHAC on 2026-12-27 (section 8) |
 
-(a) and (b) are not alternatives: the T2 report contains count sections and a largest-changes
-section, so both are needed for the report to be built as designed.
-
-Owner decision 2026-12-30: scope (b) covers every changed field of a version pair, shown with
-paging and filters.
+The reports use both (a) and (b). The Markdown report lists only the largest changes. The HTML page
+lists every changed value above the noise limit, with filters and pages.
 
 ## 5. Licence basis for `DATA_LICENSE.md`
 
@@ -95,7 +88,7 @@ paging and filters.
 5. **Commercial use** of PHAC material is out of scope and would need written permission from the
    copyright administrator (row 3).
 
-## 6. Attribution wording for the T2 report
+## 6. Attribution wording for reports
 
 Every published report must carry a block equivalent to this. Values in braces are filled from the
 capture manifest at generation time, never typed by hand:
@@ -126,37 +119,13 @@ page's "last updated" date. Row 5 and row 12 are why the independence sentence i
 - PHAC confirms or denies partner-laboratory restrictions, which decides scope (c).
 - The Canada.ca terms page changes.
 
-## Appendix A — outreach status
+## 8. Open items
 
-An email was sent to `nmlwastewater@phac-aspc.gc.ca` on **2026-12-27**, asking three questions:
-
-1. whether OGL-Canada v2.0 applies to the two current CSV URLs;
-2. whether partner laboratories restrict reuse of the values they contribute;
-3. whether the raw CSV files may be redistributed.
-
-**Reply received 2026-12-29** from `NMLWastewater.NMLWastewater@hc-sc.gc.ca`, marked
-"Unclassified / Non classifié":
-
-> You request was referred to our IP team. A word of caution, the turnaround on these requests can
-> take several weeks (8+).
-
-The reply answers none of the three questions. It confirms receipt and routes the request to the
-PHAC intellectual property team, with an expectation of eight weeks or more, so no substantive
-answer should be expected before **2027-02-23**.
-
-Consequences:
-
-- Scopes (a) and (b) do not depend on the answer and are unaffected.
-- Scope (c) stays held; it cannot be settled before the IP team replies.
-- The two "not identified" rows in section 2 stand unchanged. A referral is not a designation.
-
-When a substantive reply arrives, record its date here and quote the wording that matters rather
-than paraphrasing it.
-
-## Appendix B — open items
-
-- The code licence is the Apache License 2.0 in the root `LICENSE` (added 2026-12-29); `DATA_LICENSE.md`
-  names it and links to it.
-- Scope (c) stays held until PHAC replies or the owner decides otherwise.
-- This review covers the aggregate and trend CSVs only. The Rt modelling CSV (V3) and the COVID
-  variants CSV (out of scope) are not assessed here.
+- **Question to PHAC.** On 2026-12-27 PHAC was asked whether OGL-Canada v2.0 applies to the two
+  files, whether partner laboratories restrict reuse, and whether the raw files may be redistributed.
+  It replied on 2026-12-29: "You request was referred to our IP team. A word of caution, the
+  turnaround on these requests can take several weeks (8+)." None of the three questions is answered
+  yet. A referral is not a designation, so the two "not identified" rows in section 2 stand. Scopes
+  (a) and (b) do not depend on the answer. Scope (c) stays held until there is one. When PHAC
+  answers, quote the wording here.
+- **Files covered.** This review covers the aggregate and trend CSV files only.

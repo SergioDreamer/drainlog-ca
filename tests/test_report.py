@@ -1,4 +1,4 @@
-"""T2 report acceptance on synthetic data.
+"""Markdown report acceptance on synthetic data.
 
 The fixture is the same hand-computed A/B/A timeline as tests/test_dbt.py, so every count in
 the report is known. No PHAC data is used. The golden file is generated from this fixture and

@@ -1,7 +1,7 @@
 name: collect
 
 # Template for the PRIVATE repository that stores the raw PHAC files. It does not run from this
-# path. Setup: README.md of drainlog-ca, "Scheduled collection". Never use it in a public
+# path. Setup: docs/guides/operating.md of drainlog-ca, "Scheduled collection". Never use it in a public
 # repository: it commits raw PHAC files.
 on:
   schedule:

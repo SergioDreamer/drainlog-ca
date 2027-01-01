@@ -19,7 +19,7 @@ cleaned as (
         snapshot_id,
         row_number,
 
-        -- The confirmed key (docs/01-design.md, section 2).
+        -- The confirmed key (docs/design.md, "Comparison rules").
         {{ trimmed_text('location') }} as location,
         {{ trimmed_text('site') }} as site,
         {{ trimmed_text('weekstart') }} as weekstart,

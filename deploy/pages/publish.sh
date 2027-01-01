@@ -20,7 +20,7 @@ case $name in
 report-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
 *) stop "$file is not named report-YYYY-MM-DD.html." ;;
 esac
-# Every published report carries the attribution block (docs/g1-licence-review.md, section 5).
+# Every published report carries the attribution block (docs/licence-review.md, section 6).
 for text in "<title>Drainlog" "Author: Public Health Agency of Canada" \
     "https://www.canada.ca/en/transparency/terms.html"; do
     grep -qF "$text" "$file" || stop "$file does not contain \"$text\"."

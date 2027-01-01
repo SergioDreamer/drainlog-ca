@@ -1,4 +1,4 @@
-"""T3 acceptance: the Airflow DAG imports cleanly and has the agreed shape.
+"""The Airflow DAG imports cleanly and has the expected shape.
 
 Airflow is not a dependency of the project image, so these tests are skipped there and run
 inside the Airflow image instead (`make airflow-test`). They are written with unittest because

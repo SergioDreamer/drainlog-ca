@@ -1,8 +1,8 @@
-"""V1 dbt acceptance on synthetic data.
+"""dbt acceptance on synthetic data.
 
 The fixture is deliberately small and hand-computed so every rule is visible in one place:
-one location, one site, one measure, fourteen weeks, two distinct contents. Each case below
-exists because the plan names it (docs/03-v1-plan.md, T1):
+one location, one site, one measure, fourteen weeks, two distinct contents. The cases
+cover the rules in docs/design.md, "Comparison rules":
 
   * revised, added, missing, unchanged;
   * a reversion (content A -> B -> A) is a new version, and a repeated capture is not;

@@ -23,8 +23,7 @@ select
     new_snapshot_id,
     new_captured_at,
 
-    -- Counted per version pair (decision D2 in docs/03-v1-plan.md): unchanged rows are
-    -- counted, never stored one by one.
+    -- Counted per version pair: unchanged rows are counted, never stored one by one.
     count(*) filter (where status = 'added') as added_count,
     count(*) filter (where status = 'missing') as missing_count,
     count(*) filter (where status = 'revised') as revised_count,

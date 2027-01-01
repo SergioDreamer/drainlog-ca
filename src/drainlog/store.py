@@ -36,7 +36,7 @@ class ObjectStore(Protocol):
     def list(self, prefix: str) -> list[str]: ...
 
     def append_line(self, key: str, line: str) -> None:
-        """Append one line (object stores without append emulate this; see docs/02-plan.md)."""
+        """Append one line (object stores without append must emulate this)."""
 
     def read_lines(self, key: str) -> list[str]: ...
 

@@ -26,7 +26,7 @@ models:
         data_tests:
           - not_null
       - name: weekstart
-        description: "First day of the ISO week (YYYY-MM-DD), trimmed. Kept as text."
+        description: "Sunday that starts the reported week (YYYY-MM-DD), trimmed. Kept as text."
         data_tests:
           - not_null
       - name: measureid
@@ -36,9 +36,9 @@ models:
       - name: w_avg
         description: "Weekly average, normalised number as text. Empty string when blank."
       - name: min
-        description: "Weekly minimum, normalised number as text. Empty string when blank."
+        description: "Lowest weekly average on record for this week of the year, normalised number as text. Empty string when blank."
       - name: max
-        description: "Weekly maximum, normalised number as text. Empty string when blank."
+        description: "Highest weekly average on record for this week of the year, normalised number as text. Empty string when blank."
       - name: populationcoverage
         description: >
           Population coverage, normalised number as text. Blank in about 60% of the
@@ -64,4 +64,4 @@ models:
       - name: interval_upper
         description: "Upper end of the published interval (max or t_high). See interval_lower."
       - name: weekstart
-        description: "First day of the ISO week. NULL in files published before 2025-08."
+        description: "Sunday that starts the reported week. NULL in files published before 2025-08."

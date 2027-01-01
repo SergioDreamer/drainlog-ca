@@ -4,7 +4,7 @@
 -- rows. A key whose values are all equal is not a revision and does not appear at all.
 --
 -- Tiers decide what the report shows, not what is stored: every observed change is kept.
--- Rules (docs/01-design.md, section 2):
+-- Rules (docs/design.md, "Comparison rules"):
 --   relative difference = |new - old| / |old|, so 10 to 25 is 1.5 (150%)
 --   noise = at or below `noise_threshold` (default 0.000001)
 --   main  = `w_avg` above `main_threshold` (default 0.01), or a w_avg with no relative difference (a blank,

@@ -1,8 +1,8 @@
 """Public fetch metadata: one JSON line per file and fetch, never the file itself.
 
-The log is the public half of the scheduled collector (docs/03-v1-plan.md, T7). It records that
-a fetch happened, what the server answered and the SHA-256 of the bytes, and nothing from inside
-the file.
+The log is the public half of the scheduled collector (docs/design.md, "Scheduled collection").
+It records that a fetch happened, what the server answered and the SHA-256 of the bytes, and
+nothing from inside the file.
 """
 
 from __future__ import annotations

@@ -10,7 +10,7 @@ config-version: 2
 
 profile: drainlog
 
-# dbt OSS 2.x is a different, Rust-based line (docs/01-design.md, section 3). Fail loudly
+# dbt OSS 2.x is a different, Rust-based line (docs/design.md, "Technology"). Fail loudly
 # instead of silently producing different SQL.
 require-dbt-version: [">=1.12.0", "<2.0.0"]
 
@@ -21,7 +21,7 @@ target-path: "target"
 log-path: "logs"
 clean-targets: ["target", "logs", "dbt_packages"]
 
-# Tier cut-offs (docs/01-design.md, section 2). Both are dbt variables so the rule can be
+# Tier cut-offs (docs/design.md, "Comparison rules"). Both are dbt variables so the rule can be
 # changed with `--vars` or here, without reloading any data.
 vars:
   main_threshold: 0.01

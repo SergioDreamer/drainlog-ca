@@ -1,7 +1,7 @@
 """Adjacent-version comparison of aggregate or trend rows, using the rules of
 docs/hypothesis-test.md: trimmed text, exact decimal equivalence ("11" == "11.0").
 
-Test-only: the production models belong to dbt (V1).
+Test-only: the production models belong to dbt.
 """
 
 import psycopg
