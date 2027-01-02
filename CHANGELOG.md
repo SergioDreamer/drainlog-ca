@@ -4,6 +4,8 @@ Changes that matter to people who use Drainlog or its reports.
 
 ## January 2027
 
+- The interactive report is easier to use on a phone. The details of a change open in place of the
+  selected record, most filters fold away, and the tables and tabs fit the screen width.
 - Documentation rewritten for readers of the report and for contributors. Every comparison rule is
   now in one place, [docs/design.md](docs/design.md#comparison-rules).
 

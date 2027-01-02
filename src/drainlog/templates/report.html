@@ -105,9 +105,27 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
 .row{grid-template-columns:minmax(0,1fr);row-gap:3px}.row .mf{flex-direction:row;flex-wrap:wrap;gap:0 10px}.row .rel{justify-content:flex-start}.rel .t{flex:0 1 auto;text-align:left}
 .story .lead{font-size:21px}.story{font-size:16px}.hc{min-width:46px}.hrow{grid-template-columns:120px 1fr 44px}.mrow{grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);font-size:12.5px}
 .srow,.axis{grid-template-columns:minmax(0,1fr) 130px}.srow svg{grid-column:1/3;grid-row:2}.axis div:first-child{display:none}.axis div{grid-column:1/3}}
-[hidden]{display:none!important}
-.notice{background:var(--surface2);border-radius:8px;padding:12px 14px;margin-bottom:12px;max-width:90ch}
 #vers{width:auto} #vers th,#vers td{padding-right:28px}
+[hidden]{display:none!important}
+#dclose,#ftoggle,.nar{display:none}
+@media (max-width:900px){#dclose{display:block;float:right;margin:0 0 6px 10px}#list{overflow-anchor:none}#list .detail{margin:0;border-color:var(--text);box-shadow:inset 4px 0 0 var(--text)}
+.row{position:relative;padding-right:34px}.row::after{content:"";position:absolute;right:15px;top:15px;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}.row .mf{align-items:baseline}}
+/* Phones: one short header, tabs that fit, folded filters, tables that fit the width. */
+@media (max-width:640px){html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.wid{display:none}.nar{display:inline}p.nar{display:block}
+select,input[type=search]{font-size:16px}.wrap{padding:0 14px}main.wrap{padding:14px 14px 40px}.card{padding:14px}
+.top{padding:12px 0 8px;gap:8px}.top h1{font-size:17px;flex:1 0 100%}
+.pick{display:grid;grid-template-columns:auto 1fr auto}.pick label{display:none}.pick select{grid-column:1/4;width:100%}#picknote{text-align:center;grid-row:2;grid-column:2}#older{grid-column:1}#newer{grid-column:3}
+nav{display:grid;grid-template-columns:repeat(4,auto);gap:0}nav button{padding:10px 2px;font-size:15px}
+#filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}#f1,#f2{display:contents}#filters select,#filters input{width:100%;min-width:0!important}
+#filters .chip{white-space:normal;border-radius:10px;padding:8px;line-height:1.3}#filters [data-tier]{order:-2}#ftoggle{display:block}#ftoggle,#filters [data-k=sort]{order:-1}#filters [data-k=q],#fclear{grid-column:1/3}
+#filters:not(.open) :is([data-k]:not([data-k=sort]),[data-dir],#fclear){display:none}
+#log,#heat{table-layout:fixed;font-size:12.5px}#log th,#heat th{font-size:11.5px;overflow-wrap:anywhere}#log .hc,#heat .hc{min-width:0;padding:6px 0;border-left-width:2px}#log td:first-child{white-space:nowrap;padding:11px 0 11px 8px}
+#log th:first-child{width:27%}#heat th:first-child{width:38%}#log small,#heat small{font-size:11.5px}#heat td:first-child{padding-left:0}#heat small{display:block}#heat .m{font-size:10.5px;padding:0 2px;white-space:nowrap;overflow-wrap:normal}#heat .tb i{display:none}#heat .tb{justify-content:flex-end}#heat th:last-child{text-align:right;white-space:nowrap;overflow-wrap:normal;padding-left:0;padding-right:4px}
+#gone thead{display:none}#gone tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--border)}#gone td{border:0;padding:0;text-align:left}#gone td[data-l]::before{content:attr(data-l) " ";color:var(--muted);font-size:12.5px}#gone td:first-child,#gone td[colspan]{grid-column:1/3;font-weight:600}#gone td:first-child small{font-weight:400}
+#vers{width:100%}#vers th,#vers td{padding-right:8px}#vers td{font-size:13px}#gq{width:100%}.srow{grid-template-columns:minmax(0,1fr) auto}.srow .nm{white-space:normal}.pager .btn.primary{width:100%}}
+.notice{background:var(--surface2);border-radius:8px;padding:12px 14px;margin-bottom:12px;max-width:90ch}
+@media (max-width:385px){#heat .m{font-size:9.5px;padding:0;border:0;background:none}#heat th:first-child{width:35%}#log{font-size:11px}#log th{font-size:10.5px}}
+@media (max-width:345px){#log{font-size:10px;letter-spacing:-.2px}#log th{font-size:9.5px}#log td:first-child{padding-left:5px}#log .link{font-size:10px}}
 </style>
 </head>
 <body>
@@ -122,9 +140,9 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
     <span id="picknote"></span></div>
   <nav role="tablist" aria-label="Report sections">
     <button role="tab" id="tab-overview" aria-controls="overview" data-view="overview" aria-selected="true">Overview</button>
-    <button role="tab" id="tab-changes" aria-controls="changes" data-view="changes" aria-selected="false">All changes</button>
-    <button role="tab" id="tab-coverage" aria-controls="coverage" data-view="coverage" aria-selected="false">Coverage and missing weeks</button>
-    <button role="tab" id="tab-method" aria-controls="method" data-view="method" aria-selected="false">Method and attribution</button>
+    <button role="tab" id="tab-changes" aria-controls="changes" data-view="changes" aria-selected="false"><span class="wid">All changes</span><span class="nar">Changes</span></button>
+    <button role="tab" id="tab-coverage" aria-controls="coverage" data-view="coverage" aria-selected="false"><span class="wid">Coverage and missing weeks</span><span class="nar">Coverage</span></button>
+    <button role="tab" id="tab-method" aria-controls="method" data-view="method" aria-selected="false"><span class="wid">Method and attribution</span><span class="nar">Method</span></button>
   </nav>
 </div></header>
 <main class="wrap">
@@ -137,6 +155,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
       <div class="grid2">
         <div class="card"><h2>Every captured version, newest first</h2>
           <p class="hint">Each line compares a version with the one captured before it. Numbers are rows. A stronger colour means more. Select a line to open that comparison.</p>
+          <p class="hint nar">“Above 1%” counts weekly averages. “Smaller” is a smaller change or another value. “Tiny” is one part in a million or less.</p>
           <div class="scroll"><table id="log"></table></div></div>
         <div class="card"><h2>How big the changes to weekly averages were</h2>
           <p class="hint" id="histhint"></p><div id="hist"></div>
@@ -152,8 +171,9 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
   <section class="view" id="changes" role="tabpanel" aria-labelledby="tab-changes">
     <div class="notice" id="scope" hidden></div>
     <div id="changes-body">
+      <div id="filters"><button class="btn" id="ftoggle" type="button" aria-expanded="false" aria-controls="filters">More filters</button>
       <div class="filters" id="f1"></div>
-      <div class="filters" id="f2"></div>
+      <div class="filters" id="f2"></div></div>
       <div class="split"><div><p class="key" id="key"></p><div class="list" id="list"></div><div class="pager" id="pager"></div></div><aside class="card detail" id="detail" aria-live="polite"></aside></div>
     </div>
   </section>
@@ -286,6 +306,9 @@ const pageLine = (total, page, per, what) => {
     + `<button class="btn" type="button" data-pg="1"${b < total ? '' : ' disabled'}>Next →</button>`;
 };
 
+// Up to 900px the details open in the list, in place of the record; up to 640px is a phone.
+const inline = matchMedia('(max-width:900px)'), phone = matchMedia('(max-width:640px)');
+
 // State of the page.
 const S = {pair: D.versions.length - 1, view: 'overview', heatGrp: 'top', heatProv: '', heatAll: false,
   f: {...NOFILTER, tier: '1'}, sort: 'size', page: 0, per: 25, sel: null, last: [], trailOpen: false,
@@ -323,7 +346,7 @@ function drawAll() {
   $('#pairsel').value = S.pair;
   $('#older').disabled = S.pair === 0;
   $('#newer').disabled = S.pair === D.versions.length - 1;
-  $('#picknote').textContent = `Comparison ${S.pair + 1} of ${D.versions.length}. Each version is compared with the one captured before it.`;
+  $('#picknote').innerHTML = `<span class="wid">Comparison </span>${S.pair + 1} of ${D.versions.length}<span class="wid">. Each version is compared with the one captured before it.</span>`;
   drawOverview();
   if (S.view === 'changes') drawChanges();
 }
@@ -341,9 +364,9 @@ function drawOverview() {
     + kpi(v.missing, 'rows disappeared') + kpi(v.heat.length, 'places with a change') + kpi(v.unchanged, 'rows unchanged');
 
   const V = D.versions, mx = k => Math.max(...V.map(x => x[k]));
-  const cols = [['main', 'Weekly average changed by more than 1%', '--chg'], ['note', 'Smaller change', '--chg'], ['noise', 'One part in a million or less', '--noise'], ['added', 'Rows added', '--noise'], ['missing', 'Rows disappeared', '--warn']];
-  $('#log').innerHTML = `<thead><tr><th scope="col">Version captured</th>${cols.map(c => `<th scope="col" class="hc">${c[1]}</th>`).join('')}</tr></thead><tbody>`
-    + V.map((x, i) => `<tr class="pick-row" data-i="${i}" aria-selected="${i === S.pair}"><td><button class="link" type="button">${day(x.new)}</button><br><small>previous: ${day(x.old)}</small></td>`
+  const cols = [['main', 'Weekly average changed by more than 1%', '--chg', 'Above 1%'], ['note', 'Smaller change', '--chg', 'Smaller'], ['noise', 'One part in a million or less', '--noise', 'Tiny'], ['added', 'Rows added', '--noise', 'Rows added'], ['missing', 'Rows disappeared', '--warn', 'Rows gone']];
+  $('#log').innerHTML = `<thead><tr><th scope="col">Version captured</th>${cols.map(c => `<th scope="col" class="hc"><span class="wid">${c[1]}</span><span class="nar">${c[3]}</span></th>`).join('')}</tr></thead><tbody>`
+    + V.map((x, i) => `<tr class="pick-row" data-i="${i}" aria-selected="${i === S.pair}"><td><button class="link" type="button">${day(x.new)}</button><span class="wid"><br><small>previous: ${day(x.old)}</small></span></td>`
       + cols.map(c => `<td class="hc" style="${heatBg(x[c[0]], mx(c[0]), c[2])}">${x[c[0]] ? n(x[c[0]]) : '·'}</td>`).join('') + '</tr>').reverse().join('') + '</tbody>';
 
   const hr = (l, c, m, col) => `<div class="hrow"><span>${l}</span><span class="bar"><i style="width:${pct(c, m)}%${col ? ';background:' + col : ''}"></i></span><span class="n">${n(c)}</span></div>`;
@@ -351,7 +374,7 @@ function drawOverview() {
   const side = (c, l, na) => `<span class="mside${l ? ' l' : ''}${na ? ' na' : ''}"><span class="mb"><i style="width:${pct(c, bm)}%"></i></span><span class="c">${n(c)}</span></span>`;
   const mrow = (label, dn, up, noDown) => `<div class="mrow">${side(dn, true, noDown)}<span class="lab">${label}</span>${side(up, false)}</div>`;
   $('#histhint').textContent = `The ${n(v.f_main)} changes above 1% in this comparison, by how far the new value is from the old one. A value cannot go down by more than 100%.`;
-  $('#hist').innerHTML = `<div class="mrow head"><span style="text-align:right" class="down">↘ ${n(v.downs)} went down</span><span class="lab">Change from old value</span><span class="up">↗ ${n(v.ups)} went up</span></div>`
+  $('#hist').innerHTML = `<div class="mrow head"><span style="text-align:right" class="down">↘ ${n(v.downs)} went down</span><span class="lab"><span class="wid">Change from old value</span><span class="nar">Change</span></span><span class="up">↗ ${n(v.ups)} went up</span></div>`
     + SIZE_LABELS.map((l, i) => mrow(l, v.binsDown[i], v.binsUp[i], D.sizeEdges[i - 1] >= 1)).join('')
     + (v.fromZero ? mrow('from 0', 0, v.fromZero, true) : '')
     + (v.blank ? `<p class="sm" style="margin:8px 0 0">${n(v.blank)} more ${v.blank === 1 ? 'has' : 'have'} no size: one side is blank or not a number.</p>` : '');
@@ -359,7 +382,7 @@ function drawOverview() {
   $('#notes').innerHTML = FN.map((f, i) => hr(f, v.noteByField[i], Math.max(1, ...v.noteByField), 'color-mix(in srgb, var(--chg) 45%, var(--surface))')).join('');
   drawHeat();
 }
-$('#log').addEventListener('click', e => { const tr = e.target.closest('tr.pick-row'); if (tr) setPair(+tr.dataset.i); });
+$('#log').addEventListener('click', e => { const tr = e.target.closest('tr.pick-row'); if (!tr) return; setPair(+tr.dataset.i); if (phone.matches) window.scrollTo(0, 0); });
 
 // Overview: place by measure. v.heat lines are [place, count per measure...].
 function drawHeat() {
@@ -370,7 +393,7 @@ function drawHeat() {
   const all = rows.length, mx = Math.max(1, ...v.heat.flatMap(h => h.slice(1))), tmx = Math.max(1, ...rows.map(r => r.total));
   if (!S.heatAll) rows = rows.slice(0, 14);
   $('#heatf').innerHTML = chips(GROUPS, S.heatGrp, 'hg') + (S.heatGrp === 'top' ? '' : ` <select id="heatprov" aria-label="Province">${opts([['', 'All provinces'], ...PROVS.map(x => [x, x])], S.heatProv)}</select>`);
-  $('#heat').innerHTML = `<thead><tr><th scope="col">Place</th>${D.measures.map(m => `<th scope="col" class="hc"><span class="m">${esc(m)}</span></th>`).join('')}<th scope="col">Rows changed</th></tr></thead><tbody>`
+  $('#heat').innerHTML = `<thead><tr><th scope="col">Place</th>${D.measures.map(m => `<th scope="col" class="hc"><span class="m">${esc(m)}</span></th>`).join('')}<th scope="col"><span class="wid">Rows changed</span><span class="nar">Rows</span></th></tr></thead><tbody>`
     + (rows.length ? rows.map(r => `<tr class="pick-row" data-li="${r.li}"><td><button class="link" type="button">${esc(locName(r.li))}</button> <small>${locSub(r.li)}</small></td>`
       + r.c.map(c => `<td class="hc" style="${heatBg(c, mx, '--chg')}">${c || '·'}</td>`).join('')
       + `<td><span class="tb"><i style="width:${Math.max(3, 110 * r.total / tmx)}px"></i>${n(r.total)}</span></td></tr>`).join('')
@@ -406,7 +429,7 @@ function matches() {
   if (S.sort === 'place') out.sort((a, b) => locName(R.l[a]).localeCompare(locName(R.l[b])) || wkText(R.w[b]).localeCompare(wkText(R.w[a])) || a - b);
   return out;
 }
-function drawChanges() {
+function drawChanges(typing) {
   const p = P(), R = p.R, v = p.v, f = S.f, scope = $('#scope');
   scope.hidden = v.embedded === 'all';
   $('#changes-body').hidden = v.embedded === 'none';
@@ -420,7 +443,8 @@ function drawChanges() {
   }
   const places = v.heat.map(h => h[0]).filter(li => (!f.prov || locProv(li) === f.prov) && (!f.lv || grp(locLv(li)) === f.lv))
     .sort((a, b) => locName(a).localeCompare(locName(b))).map(li => [li, `${locName(li)} (${LV[locLv(li)]})`]);
-  $('#f1').innerHTML = `<select data-k="prov" aria-label="Province">${opts([['', 'All provinces'], ...PROVS.map(x => [x, x])], f.prov)}</select>
+  // While the reader types a search, its box stays as it is, so a phone keeps its keyboard open.
+  if (!typing) $('#f1').innerHTML = `<select data-k="prov" aria-label="Province">${opts([['', 'All provinces'], ...PROVS.map(x => [x, x])], f.prov)}</select>
     <select data-k="lv" aria-label="Level">${opts([['', 'All levels'], ...GROUPS], f.lv)}</select>
     <select data-k="loc" aria-label="Place">${opts([['', `All places (${places.length})`], ...places], f.loc)}</select>
     <select data-k="meas" aria-label="Virus measure">${opts([['', 'All measures'], ...D.measures.map((m, i) => [i, m])], f.meas)}</select>
@@ -430,13 +454,16 @@ function drawChanges() {
     + ' ' + chips([['1', '↗ Went up'], ['-1', '↘ Went down']], f.dir, 'dir')
     + ` <select data-k="field" aria-label="Value">${opts([['', 'All values'], ...FN.map((x, i) => [i, x])], f.field)}</select>
     <select data-k="min" aria-label="Minimum size">${opts([[0, 'Any size'], [0.05, '5% or more'], [0.1, '10% or more'], [0.25, '25% or more'], [0.5, '50% or more'], [1, '100% or more'], [9, '10× or more']], f.min)}</select>
-    <select data-k="sort" aria-label="Order">${opts([['size', 'Largest change first'], ['week', 'Newest week first'], ['place', 'Place A to Z']], S.sort)}</select>
+    <select data-k="sort" aria-label="Order">${opts([['size', 'Largest first'], ['week', 'Newest week first'], ['place', 'Place A to Z']], S.sort)}</select>
     <button class="btn" type="button" id="fclear">Clear filters</button>`;
-  $('#key').innerHTML = `<span>Change is counted from the old value.</span><span>${barHtml(-0.5)}down 50%</span><span>${barHtml(0.5)}up 50%</span><span>${barHtml(2)}more than doubled; (2.5×) means 2.5 times the old value</span>`;
+  const used = ['prov', 'lv', 'loc', 'meas', 'field', 'dir', 'min', 'q'].filter(k => f[k] !== NOFILTER[k]).length, open = $('#filters').classList.contains('open');
+  $('#ftoggle').textContent = (open ? 'Fewer filters' : 'More filters') + (used ? ` (${used})` : '');
+  $('#key').innerHTML = `<span>Change is counted from the old value.</span><span class="wid">${barHtml(-0.5)}down 50%</span><span class="wid">${barHtml(0.5)}up 50%</span><span class="wid">${barHtml(2)}more than doubled; (2.5×) means 2.5 times the old value</span><span class="nar">(2.5×) means 2.5 times the old value.</span>`;
   const rows = matches(), pages = Math.max(1, Math.ceil(rows.length / S.per));
   S.page = Math.min(S.page, pages - 1);
   const slice = rows.slice(S.page * S.per, (S.page + 1) * S.per);
-  if (S.sel === null || !rows.includes(S.sel)) S.sel = slice.length ? slice[0] : null;
+  if (inline.matches) { if (!slice.includes(S.sel)) S.sel = null; } else if (S.sel === null || !rows.includes(S.sel)) S.sel = slice.length ? slice[0] : null;
+  placeDetail(null);
   $('#list').innerHTML = slice.length ? slice.map(i => {
     const d = p.dir[i], c = p.chg[i], [so, sn] = pairSig(R.o[i], R.n[i]);
     return `<button class="row" type="button" data-i="${i}" aria-pressed="${i === S.sel}">
@@ -450,14 +477,35 @@ function drawChanges() {
     + ` <span class="sp"></span><button class="btn primary" type="button" id="csv"${rows.length ? '' : ' disabled'}>Download these ${n(rows.length)} rows (CSV)</button>`;
   S.last = rows;
   drawDetail(S.sel);
+  placeDetail($('#list .row[aria-pressed=true]'));
 }
+// On a wide screen the details stand beside the list. On a narrow one they take the place of
+// the selected record, and stay hidden when none is selected.
+function placeDetail(row) {
+  const box = $('#detail'), there = inline.matches && row;
+  $$('#list .row[hidden]').forEach(x => { x.hidden = false; });
+  if (there) { row.after(box); row.hidden = true; } else $('#changes .split').append(box);
+  box.hidden = inline.matches && !row;
+}
+function select(row) {
+  const at = Math.max(8, (row || $('#detail')).getBoundingClientRect().top), was = $('#list .row[aria-pressed=true]');
+  S.sel = row ? +row.dataset.i : null;
+  $$('#list .row').forEach(x => x.setAttribute('aria-pressed', x === row));
+  drawDetail(S.sel);
+  placeDetail(row);
+  if (!inline.matches) return;
+  // Keep what was tapped where it was, although the block that closed above it was taller.
+  const now = row ? $('#detail') : was;
+  window.scrollBy(0, now.getBoundingClientRect().top - at);
+  (row ? $('#dclose') : was).focus({preventScroll: true});
+}
+inline.addEventListener('change', () => { if (S.view === 'changes' && D.versions.length) drawChanges(); });
 function onFilter(e) {
   const k = e.target.dataset.k; if (!k) return;
   const val = e.target.value;
   if (k === 'sort') S.sort = val; else S.f[k] = k === 'min' ? +val : val;
   if (k === 'prov' || k === 'lv') S.f.loc = '';
-  S.page = 0; S.sel = null; drawChanges();
-  if (k === 'q') { const el = $('#f1 [data-k=q]'); el.focus(); el.setSelectionRange(val.length, val.length); }
+  S.page = 0; S.sel = null; drawChanges(k === 'q');
 }
 $('#f1').addEventListener('change', e => { if (e.target.dataset.k !== 'q') onFilter(e); });
 $('#f1').addEventListener('input', e => { if (e.target.dataset.k === 'q') onFilter(e); });
@@ -471,13 +519,12 @@ $('#f2').addEventListener('click', e => {
   S.page = 0; S.sel = null; drawChanges();
 });
 $('#list').addEventListener('click', e => {
-  const b = e.target.closest('.row'); if (!b) return;
-  S.sel = +b.dataset.i;
-  $$('#list .row').forEach(x => x.setAttribute('aria-pressed', x === b));
-  drawDetail(S.sel);
+  const b = e.target.closest('.row');
+  if (b) select(b); else if (e.target.closest('#dclose')) select(null);
 });
+$('#ftoggle').onclick = () => { $('#ftoggle').setAttribute('aria-expanded', $('#filters').classList.toggle('open')); drawChanges(); };
 $('#pager').addEventListener('click', e => {
-  if (e.target.dataset.pg) { S.page += +e.target.dataset.pg; S.sel = null; drawChanges(); window.scrollTo(0, 0); }
+  if (e.target.dataset.pg) { S.page += +e.target.dataset.pg; S.sel = null; drawChanges(); if (phone.matches) $('#key').scrollIntoView(); else window.scrollTo(0, 0); }
   if (e.target.id === 'csv') downloadCsv(S.last);
 });
 $('#pager').addEventListener('change', e => { if (e.target.hasAttribute('data-per')) { S.per = +e.target.value; S.page = 0; drawChanges(); } });
@@ -514,7 +561,7 @@ function drawDetail(i) {
   const o = Math.abs(Number(R.o[i])), w = Math.abs(Number(R.n[i])), mx = Math.max(o, w);
   const same = [];
   for (let j = 0; j < p.N; j++) if (j !== i && R.l[j] === R.l[i] && R.w[j] === R.w[i] && R.m[j] === R.m[i]) same.push(j);
-  $('#detail').innerHTML = `<h3>${esc(locName(R.l[i]))}</h3><div class="sm">${locSub(R.l[i])} · <span class="m">${esc(D.measures[R.m[i]])}</span> · week of ${esc(day(wkText(R.w[i])))}</div>
+  $('#detail').innerHTML = `<button class="btn" id="dclose" type="button">Close</button><h3>${esc(locName(R.l[i]))}</h3><div class="sm">${locSub(R.l[i])} · <span class="m">${esc(D.measures[R.m[i]])}</span> · week of ${esc(day(wkText(R.w[i])))}</div>
   ${num ? `<div class="cmp"><div><span>Old</span><i style="width:${pct(o, mx)}%;background:var(--noise)"></i></div><div><span>New</span><i class="${dcls(d)}" style="width:${pct(w, mx)}%;background:currentColor"></i></div></div>` : ''}
   <dl><dt>Value</dt><dd>${FN[R.f[i]]} (<code>${esc(D.fields[R.f[i]])}</code>)${FIELD_NOTES[D.fields[R.f[i]]] ? `<br><span class="sm">${FIELD_NOTES[D.fields[R.f[i]]]}</span>` : ''}</dd><dt>Old</dt><dd>${esc(R.o[i] || '(blank)')}</dd><dt>New</dt><dd>${esc(R.n[i] || '(blank)')}</dd>
   <dt>Direction</dt><dd class="${dcls(d)}">${d > 0 ? '↗ went up' : d < 0 ? '↘ went down' : 'not a number on one side'}</dd>
@@ -524,7 +571,7 @@ function drawDetail(i) {
   ${same.length ? `<h4>Other values changed in the same row</h4><ul>${same.map(j => `<li>${FN[R.f[j]]}: ${esc(pairSig(R.o[j], R.n[j])[0])} <span class="${dcls(p.dir[j])}">${arrow(p.dir[j])} ${esc(pairSig(R.o[j], R.n[j])[1])}</span> <span class="sm">${chgTxt(p.chg[j], R.o[j], R.n[j])}</span></li>`).join('')}</ul>` : ''}
   <h4>This value across all captured versions</h4><div id="trail">${trailHtml(i)}</div>
   <p style="margin:14px 0 0"><button class="btn" type="button" id="only">Show only ${esc(locName(R.l[i]))}</button></p>`;
-  $('#only').onclick = () => { Object.assign(S.f, {loc: String(R.l[i]), prov: '', lv: ''}); S.page = 0; drawChanges(); };
+  $('#only').onclick = () => { Object.assign(S.f, {loc: String(R.l[i]), prov: '', lv: ''}); S.page = 0; if (inline.matches) S.sel = null; drawChanges(); if (inline.matches) $('#changes').scrollIntoView(); };
   const tb = $('#trailbtn');
   if (tb) tb.onclick = () => { S.trailOpen = true; $('#trail').innerHTML = trailHtml(i); };
 }
@@ -563,7 +610,7 @@ function runs(str) {
 const covStat = D.cov.map(s => { let z = 0, g = 0; for (const ch of s[3]) { if (ch === '0') z++; else if (ch === '2') g++; } return [z, g]; });
 function drawCoverage() {
   const c = S.cov;
-  $('#cf').innerHTML = chips(D.measures.map((m, i) => [i, esc(m)]), c.meas, 'cm') + ' <span class="sm">|</span> ' + chips(GROUPS, c.grp, 'cg')
+  $('#cf').innerHTML = chips(D.measures.map((m, i) => [i, esc(m)]), c.meas, 'cm') + ' <span class="sm wid">|</span> ' + chips(GROUPS, c.grp, 'cg')
     + (c.grp === 'top' ? '' : ` <select id="covprov" aria-label="Province">${opts([['', 'All provinces'], ...PROVS.map(x => [x, x])], c.prov)}</select>`);
   const all = D.cov.map((s, i) => i)
     .filter(i => { const s = D.cov[i]; return s[1] === c.meas && grp(locLv(s[0])) === c.grp && (c.grp === 'top' || !c.prov || locProv(s[0]) === c.prov); })
@@ -601,22 +648,22 @@ $('#strips').addEventListener('click', e => { const b = e.target.closest('.srow'
 $('#spager').addEventListener('click', e => { if (e.target.dataset.pg) { S.cov.page += +e.target.dataset.pg; drawCoverage(); } });
 
 // Disappeared rows. D.gone lines are [comparison, place, measure, 1 if a gap, first week, last week, weeks].
-function drawGone() {
+function drawGone(typing) {
   const g = S.g, G = D.gone, q = g.q.trim().toLowerCase(), byN = Object.fromEntries(D.versions.map(v => [v.n, v]));
   const gaps = G.filter(r => r[3]), weeks = a => sum(a.map(r => r[6]));
   $('#gkpis').innerHTML = kpi(weeks(G), 'rows disappeared across all versions') + kpi(gaps.length, `gaps inside a series (${n(weeks(gaps))} weeks)`)
     + kpi(Math.max(0, ...gaps.map(r => r[6])), 'weeks in the longest gap') + kpi(G.length - gaps.length, `runs at the start or end of a series (${n(weeks(G) - weeks(gaps))} weeks)`);
-  $('#gf').innerHTML = chips([['1', 'Gaps inside a series'], ['0', 'Start or end of a series']], g.kind, 'gk') + ` <input type="search" id="gq" placeholder="Filter by place, province or measure" value="${esc(g.q)}" aria-label="Filter by place, province or measure">`;
+  if (!typing) $('#gf').innerHTML = chips([['1', 'Gaps inside a series'], ['0', 'Start or end of a series']], g.kind, 'gk') + ` <input type="search" id="gq" placeholder="Filter by place, province or measure" value="${esc(g.q)}" aria-label="Filter by place, province or measure">`;
   const rows = G.filter(r => (g.kind === '' || r[3] === +g.kind) && (!q || [locName(r[1]), locProv(r[1]), D.measures[r[2]]].some(x => x.toLowerCase().includes(q))));
   const per = 20, pages = Math.max(1, Math.ceil(rows.length / per));
   g.page = Math.min(g.page, pages - 1);
   $('#gone').innerHTML = '<thead><tr><th scope="col">Place</th><th scope="col">Measure</th><th scope="col">Kind</th><th scope="col" class="num">Weeks missing</th><th scope="col">First missing week</th><th scope="col">Last missing week</th><th scope="col">Disappeared in version</th></tr></thead><tbody>'
     + (rows.slice(g.page * per, (g.page + 1) * per).map(r => `<tr><td>${esc(locName(r[1]))} <small>${locSub(r[1])}</small></td><td><span class="m">${esc(D.measures[r[2]])}</span></td><td>${r[3] ? 'Gap inside a series' : 'Start or end of a series'}</td>
-      <td class="num"><b>${n(r[6])}</b></td><td>${esc(day(r[4]))}</td><td>${r[6] > 1 ? esc(day(r[5])) : '<span class="sm">same week</span>'}</td><td>${day(byN[r[0]].new)}</td></tr>`).join('') || '<tr><td colspan="7" class="sm">No lines match.</td></tr>') + '</tbody>';
+      <td class="num" data-l="Weeks missing:"><b>${n(r[6])}</b></td><td data-l="First:">${esc(day(r[4]))}</td><td data-l="Last:">${r[6] > 1 ? esc(day(r[5])) : '<span class="sm">same week</span>'}</td><td data-l="Gone in:">${day(byN[r[0]].new)}</td></tr>`).join('') || '<tr><td colspan="7" class="sm">No lines match.</td></tr>') + '</tbody>';
   $('#gpager').innerHTML = pageLine(rows.length, g.page, per, 'lines');
 }
 $('#gf').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { S.g.kind = S.g.kind === b.dataset.gk ? '' : b.dataset.gk; S.g.page = 0; drawGone(); } });
-$('#gf').addEventListener('input', e => { if (e.target.id === 'gq') { S.g.q = e.target.value; S.g.page = 0; drawGone(); const el = $('#gq'); el.focus(); el.setSelectionRange(S.g.q.length, S.g.q.length); } });
+$('#gf').addEventListener('input', e => { if (e.target.id === 'gq') { S.g.q = e.target.value; S.g.page = 0; drawGone(true); } });
 $('#gpager').addEventListener('click', e => { if (e.target.dataset.pg) { S.g.page += +e.target.dataset.pg; drawGone(); } });
 
 // Method and attribution
@@ -702,6 +749,11 @@ if (qs.get('selftest')) {
     ok('10 rows per page', $$('#list .row').length === 10);
     $('#pager [data-pg="1"]').click();
     ok('next page shows other rows', $$('#list .row').length > 0 && $('#list .row').dataset.i !== first);
+    const pick = $$('#list .row')[2], name = $('.where b', pick).textContent; pick.click();
+    ok('a selected record shows its details', $('#detail h3').textContent === name && !$('#detail').hidden && (inline.matches ? pick.hidden && pick.nextElementSibling === $('#detail') : !pick.hidden));
+    const other = $$('#list .row')[5]; other.click();
+    ok('selecting another record closes the first', !pick.hidden && $('#list .row[aria-pressed=true]') === other && $$('#detail').length === 1);
+    if (inline.matches) { $('#dclose').click(); ok('Close brings the record back', $('#detail').hidden && !other.hidden && S.sel === null); }
     S.f.tier = '1'; S.f.dir = '1'; S.page = 0; drawChanges();
     const up = matches(); ok(`went up, above 1%: ${up.length}`, up.every(i => P().dir[i] > 0 && P().R.t[i] === 1) && up.length === D.versions[li].ups);
     if (PROVS.length) { clear(); S.f.prov = PROVS[0]; const pr = matches(); ok(`${PROVS[0]} only: ${pr.length}`, pr.every(i => locProv(P().R.l[i]) === PROVS[0])); }
